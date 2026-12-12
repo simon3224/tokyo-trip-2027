@@ -474,7 +474,7 @@ const ITEMS=[
  {id:"d3a",d:3,t:"08:00",p:"candeo",h:"睡飽、晨湯、早餐",s:"不用早起。頂樓 Sky Spa 泡個湯，飯店早餐 7:00–10:30。大行李留在房間（連住兩晚），只帶隨身包。"},
  {id:"d3b",d:3,t:"09:20",p:"tokyoSt",h:"出發去東京站、買便當",s:"計程車約 15 分鐘。在站內買便當或點心帶上車。"},
  {id:"d3c",d:3,t:"10:18",p:"tokyoSt",h:"はやぶさ・こまち（隼號）前往仙台",s:"10:18 這班每天都開，全車指定席，約 1 小時 30 分，11:50 左右到仙台。普通車指定席單程約 ¥11,410。",tip:"注意：10:03 那班隼號 13 號在 1/9 停駛，不要訂到它。"},
- {id:"d3d",d:3,t:"12:00",p:"sendaiSt",h:"牛舌午餐",s:"首選：利久 仙台駅本店，在 S-PAL 仙台本館 B1，11:00–22:00，可以網路訂位，有包廂。不想訂位的話，3F「牛たん通り」的善治郎評價最高（Google 4.4、2,500 多則），但週六常排 1 小時。",tip:"利久有兩家：3F 牛たん通り的是「仙台駅店」，不能訂位；S-PAL B1 的才是「仙台駅本店」。"},
+ {id:"d3d",bk:[{n:"ぐるなび 網路訂位（利久 仙台駅本店）",u:"https://r.gnavi.co.jp/4djc1su00000/"}],d:3,t:"12:00",p:"sendaiSt",h:"牛舌午餐",s:"首選：利久 仙台駅本店，在 S-PAL 仙台本館 B1，11:00–22:00，可以網路訂位，有包廂。不想訂位的話，3F「牛たん通り」的善治郎評價最高（Google 4.4、2,500 多則），但週六常排 1 小時。",tip:"利久有兩家：3F 牛たん通り的是「仙台駅店」，不能訂位；S-PAL B1 的才是「仙台駅本店」。"},
  {id:"d3e",d:3,t:"13:15",p:"parco",h:"Pokémon Center TOHOKU 買徽章",s:"仙台 PARCO1 3F，10:00–20:00，仙台站西口步行約 3 分。"},
  {id:"d3f",d:3,t:"14:00",p:"sendaiSt",h:"搭るーぷる仙台（觀光循環巴士）",s:"西口巴士總站 16 號乘車處，週末約 15 分一班，末班 16:00 從仙台站發車。單次 ¥260，一日券 ¥630。"},
  {id:"d3g",d:3,t:"14:20",p:"zuihoden",h:"瑞鳳殿",s:"伊達政宗的靈廟。冬季 16:00 最後入場，所以先來這裡。坡道多，注意結冰。"},
@@ -484,7 +484,7 @@ const ITEMS=[
  {id:"d3k",d:3,t:"17:30",p:"sendaiSt",h:"搭隼號回東京",s:"週六傍晚約 20 分鐘就有一班隼號，約 1 小時 30 分，19:00 左右到東京站。"},
  {id:"d3l",d:3,t:"19:00",p:"tokyoSt",h:"東京站前往晴空塔",s:"計程車約 20 分；或丸之內線到大手町轉半藏門線到押上，約 20 分。",tip:"東京站一番街的 Pokémon Store 東京駅店營業到 20:30，想多收一家可以先逛 15 分鐘再出發。"},
  {id:"d3m",d:3,t:"19:30",p:"skytree",h:"Pokémon Center 晴空塔城買徽章",s:"東京晴空街道（ソラマチ）東區 4F，10:00–21:00。有晴空塔聯名的限定商品和店名 Logo 徽章。"},
- {id:"d3n",d:3,t:"20:15",p:"skytree",h:"晴空街道高樓層晚餐",s:"推薦 30F 義大利菜 solairo（營業到 23:00，Google 4.5），或 31F 中菜 Series the Sky（營業到 22:00，Google 4.6，時間較趕）。30F 的 Brasserie Aux Amis 週六 20:30 就打烊，來不及。週六晚上請先訂位。"},
+ {id:"d3n",bk:[{n:"solairo（OZmall）",u:"https://www.ozmall.co.jp/restaurant/10700/"},{n:"TOP of TREE（一休）",u:"https://restaurant.ikyu.com/103412/"}],d:3,t:"20:15",p:"skytree",h:"晴空街道高樓層晚餐",s:"首選 30F 義大利菜 solairo（營業到 23:00，Google 4.5），備案 31F 天空 LOUNGE TOP of TREE（晚餐到 23:00，最後點餐 22:00）。兩家都能網路訂位。31F 的 Series the Sky 雖然能在 TableCheck 訂，但店家會在前一天打電話確認、聯絡不上可能取消，不適合你們。"},
  {id:"d3o",d:3,t:"21:30",p:"candeo",h:"回飯店泡湯",s:"計程車約 25–30 分；或半藏門線到青山一丁目轉大江戶線到六本木。"},
  {id:"d4a",d:4,t:"07:30",p:"candeo",h:"晨湯＋早餐",s:"頂樓 Sky Spa 泡晨湯，早餐 7:00–10:30。"},
  {id:"d4b",d:4,t:"09:30",p:"candeo",h:"退房，前往上野",s:"日比谷線六本木站直達上野約 25 分；行李多也可搭計程車。"},
@@ -497,9 +497,9 @@ const ITEMS=[
 const TODO=[
  {id:"hotel17",p:1,h:"確認羽田飯店訂房是 1/7 入住",s:"MM860 1/8 00:45 落地，訂成 1/8 會沒有房間。"},
  {id:"shinkansen",p:1,h:"訂 1/9 隼號去回程指定席",s:"去程 10:18、回程 17:30 前後。三連休第一天，JR 東日本官網或 Klook 都可訂。10:03 那班當天停駛。"},
- {id:"gyutan",p:2,h:"訂 1/9 中午仙台牛舌",s:"訂「利久 仙台駅本店」（S-PAL 本館 B1），不是 3F 的仙台駅店。"},
- {id:"skydinner",p:2,h:"訂 1/9 晚上晴空街道晚餐",s:"solairo（30F）或 Series the Sky（31F），20:15 左右，3 位。"},
- {id:"dinner",p:1,h:"訂 1/8 生日晚餐（3 位）",s:"週五晚，註明生日、要訊息盤。"},
+ {id:"gyutan",p:2,h:"訂 1/9 中午仙台牛舌",s:"在 ぐるなび 網路訂「利久 仙台駅本店」（S-PAL 本館 B1），不是 3F 的仙台駅店。連結在行程 Day 3 那一站。"},
+ {id:"skydinner",p:2,h:"訂 1/9 晚上晴空街道晚餐",s:"solairo（30F，OZmall）或 TOP of TREE（31F，一休），20:15 左右，3 位。連結在行程 Day 3 那一站。"},
+ {id:"dinner",p:1,h:"訂 1/8 生日晚餐（3 位）",s:"先在下方投票，再用該店的網路訂位連結訂，備註欄寫生日、要訊息盤。"},
  {id:"luggage",p:2,h:"決定 1/8 行李方案，email 飯店確認可先寄放",s:"方案 A 先放 Candeo；方案 B 三軒茶屋站置物櫃。"},
  {id:"taxi",p:2,h:"手機裝 GO 或 Uber，綁好信用卡",s:"叫大型車：3 人＋3 件大行李。"},
  {id:"peach",p:2,h:"Peach 托運行李加購",s:"樂桃票價不含托運，網路預購最便宜。"},
@@ -512,11 +512,11 @@ const TODO=[
 const OPTS=[
  {id:"lugA",g:"luggage",tag:"推薦",h:"行李方案 A：先放 Candeo 六本木",s:"羽田搭大型計程車到 Candeo 寄放行李（約 30 分），輕裝去豪德寺，下午回來 check-in。不用找置物櫃，最輕鬆。"},
  {id:"lugB",g:"luggage",tag:"原計畫修正",h:"行李方案 B：三軒茶屋站置物櫃",s:"東急官方資料顯示世田谷線只有三軒茶屋站有置物櫃，宮之坂站沒有。計程車到三軒茶屋鎖行李，搭世田谷線去豪德寺，回程取行李再坐計程車到六本木（約 20 分）。大尺寸櫃位少，先到先用。"},
- {id:"dinHeritage",g:"dinner",tag:"高樓法式・米其林一星",h:"Héritage by Kei Kobayashi（麗思卡爾頓 45F）",s:"2024 年接手原本 Azure 45 的位置，由巴黎三星主廚小林圭監修。45 樓夜景，週五晚餐 18:00–22:30（週二、三公休）。最有儀式感，預算最高。Google 4.6（390 則）。"},
- {id:"dinUkai",g:"dinner",tag:"鐵板燒名店",h:"うかい亭 六本木",s:"六本木之丘櫸坂旁的高級鐵板燒，週五晚餐 17:30–22:00。Google 4.7（342 則）。離飯店步行約 5 分。"},
- {id:"dinGrow",g:"dinner",tag:"鐵板燒",h:"鐵板燒 grow 六本木",s:"六本木站步行 3 分，有包廂，不收包廂費與服務費，生日訊息盤免費。週五 17:00–23:00。Google 4.7（598 則）。"},
- {id:"dinSaito",g:"dinner",tag:"鐵板燒・炭火",h:"Teppanyaki Sumiyaki Saito（六本木 6 丁目）",s:"離 Candeo 走路 1 分鐘內。週五 18:00–23:30。Google 4.9（586 則），評價最高。"},
- {id:"dinYoroniku",g:"dinner",tag:"燒肉",h:"YORONIKU 麻布台之丘",s:"人氣燒肉名店的麻布台之丘分店，週五 17:00–23:00。Google 4.6（217 則）。離飯店計程車約 5 分。"}
+ {id:"dinHeritage",bk:[{n:"一休 訂位",u:"https://restaurant.ikyu.com/123644/"}],g:"dinner",tag:"高樓法式・米其林一星",h:"Héritage by Kei Kobayashi（麗思卡爾頓 45F）",s:"2024 年接手原本 Azure 45 的位置，由巴黎三星主廚小林圭監修。45 樓夜景，週五晚餐 18:00–22:30（週二、三公休）。最有儀式感，預算最高。Google 4.6（390 則）。"},
+ {id:"dinUkai",bk:[{n:"TableCheck 訂位",u:"https://www.tablecheck.com/zh-TW/shops/roppongiukai-tei/reserve"},{n:"一休",u:"https://restaurant.ikyu.com/113903/"}],g:"dinner",tag:"鐵板燒名店",h:"うかい亭 六本木",s:"六本木之丘櫸坂旁的高級鐵板燒，全包廂，週五晚餐 17:30–22:00（最後點餐 20:00），週一公休。網路訂位單上有「生日・紀念日」欄位可以填。Google 4.7（342 則）。離飯店步行約 5 分。"},
+ {id:"dinGrow",bk:[{n:"一休 訂位",u:"https://restaurant.ikyu.com/103702/"},{n:"ぐるなび",u:"https://r.gnavi.co.jp/gdts000/"}],g:"dinner",tag:"鐵板燒",h:"鐵板燒 grow 六本木",s:"六本木站步行 3 分，有包廂，不收包廂費與服務費，生日訊息盤免費。週五 17:00–23:00。Google 4.7（598 則）。"},
+ {id:"dinSaito",bk:[{n:"TableCheck 訂位",u:"https://www.tablecheck.com/en/sumiyaki-saito/reserve"},{n:"一休",u:"https://restaurant.ikyu.com/111480/"}],g:"dinner",tag:"鐵板燒・炭火",h:"Teppanyaki Sumiyaki Saito（六本木 6 丁目）",s:"離 Candeo 走路 1 分鐘內。週五 18:00–23:30。Google 4.9（586 則），評價最高。"},
+ {id:"dinYoroniku",bk:[{n:"TableCheck 訂位",u:"https://www.tablecheck.com/zh-TW/shops/yoroniku-tokyo/reserve"}],g:"dinner",tag:"燒肉",h:"YORONIKU 麻布台之丘",s:"Tabelog 燒肉百名店。每月 1 日開放到下個月底的訂位，1 月的位子現在已經可以訂。週五 17:00–23:00。Google 4.6（217 則）。離飯店計程車約 5 分。"}
 ];
 const GROUPS={luggage:"1/8 行李怎麼處理",dinner:"1/8 生日晚餐去哪"};
 const LAST=[
@@ -643,7 +643,7 @@ function renderPlan(){
  <ol class="tl" id="tl">${list.map(i=>{const n=noteCount(i.id),op=openId===i.id,dn=!!done[i.id];
   return `<li id="li-${i.id}" class="${dn?"done":""}"><button type="button" class="it tap" aria-expanded="${op}" aria-controls="mo-${i.id}" data-open="${i.id}"><span class="num">${i.t}</span><span><h3>${esc(i.h)}</h3><span class="pl">${esc(PLACES[i.p].n)}${n?`・筆記 ${n}`:""}</span></span>${ic("down")}</button>
   <div class="more" id="mo-${i.id}"><div><p>${esc(i.s)}</p>${i.tip?`<p class="tip">${esc(i.tip)}</p>`:""}
-  <div class="acts">${PLACES[i.p].r!=="tpe"?`<button type="button" class="act tap" data-map="${i.p}">${ic("pin")}地圖</button>`:""}<button type="button" class="act tap${n?" has":""}" data-note="${i.id}">${ic("note")}筆記${n?" "+n:""}</button><button type="button" class="act tap" data-done="${i.id}" aria-pressed="${dn}">${ic("ok")}${dn?"已完成":"標記完成"}</button></div></div></div></li>`}).join("")}</ol>
+  <div class="acts">${PLACES[i.p].r!=="tpe"?`<button type="button" class="act tap" data-map="${i.p}">${ic("pin")}地圖</button>`:""}<button type="button" class="act tap${n?" has":""}" data-note="${i.id}">${ic("note")}筆記${n?" "+n:""}</button>${(i.bk||[]).map(b=>`<a class="act tap" href="${esc(b.u)}" target="_blank" rel="noopener">${ic("ext")}${esc(b.n)}</a>`).join("")}<button type="button" class="act tap" data-done="${i.id}" aria-pressed="${dn}">${ic("ok")}${dn?"已完成":"標記完成"}</button></div></div></div></li>`}).join("")}</ol>
  ${curDay===4?lastDayHTML():""}`;
  idx($("#tl"));placeNow();
 }
@@ -670,7 +670,7 @@ function renderTodo(){
  const dn=TODO.filter(t=>checks[t.id]&&checks[t.id].done).length;
  const groups=Object.keys(GROUPS).map(g=>{const os=OPTS.filter(o=>o.g===g);const cnt=o=>Object.keys((votes[o.id]||{}).voters||{}).length;const top=Math.max(...os.map(cnt));
   return `<div class="vote"><h3>${esc(GROUPS[g])}</h3>${os.map(o=>{const vs=(votes[o.id]||{}).voters||{};const mine=!!vs[me.uid];const c=cnt(o);
-   return `<div class="opt${c&&c===top?" lead1":""}"><div><span class="tag">${esc(o.tag)}</span><b>${esc(o.h)}</b><p>${esc(o.s)}</p></div><button type="button" class="vbtn tap" data-vote="${o.id}" aria-pressed="${mine}" aria-label="${mine?"取消投票":"投票"}：${esc(o.h)}">${ic("vote")}<span class="num">${c}</span></button>${c?`<p class="voters">${Object.values(vs).map(esc).join("、")}</p>`:""}</div>`}).join("")}</div>`}).join("");
+   return `<div class="opt${c&&c===top?" lead1":""}"><div><span class="tag">${esc(o.tag)}</span><b>${esc(o.h)}</b><p>${esc(o.s)}</p>${(o.bk||[]).length?`<div class="acts" style="padding:8px 0 0">${o.bk.map(b=>`<a class="act tap" href="${esc(b.u)}" target="_blank" rel="noopener">${ic("ext")}${esc(b.n)}</a>`).join("")}</div>`:""}</div><button type="button" class="vbtn tap" data-vote="${o.id}" aria-pressed="${mine}" aria-label="${mine?"取消投票":"投票"}：${esc(o.h)}">${ic("vote")}<span class="num">${c}</span></button>${c?`<p class="voters">${Object.values(vs).map(esc).join("、")}</p>`:""}</div>`}).join("")}</div>`}).join("");
  $("#todoBox").innerHTML=`<div class="prog"><span class="num">${dn}<span>/${TODO.length}</span></span><p class="lead">出發前待辦，大家共用</p><div class="barw"><i style="width:${dn/TODO.length*100}%"></i></div></div>
  <ul class="todo" id="todoList">${TODO.map(t=>{const c=checks[t.id];const d=c&&c.done;return `<li class="${d?"done":""}"><label><input type="checkbox" class="cb" data-t="${t.id}" ${d?"checked":""}><span><b><span class="pr p${t.p}">${["","急","要","備"][t.p]}</span>${esc(t.h)}</b><small>${esc(t.s)}</small>${d?`<small class="by">${esc(c.by||"")} 勾選・${fmt(c.ts)}</small>`:""}</span></label></li>`}).join("")}</ul>
  <div class="sec" id="votes"><h2 class="h2">需要決定的事<span>點按鈕投票，可以投多個</span></h2>${groups}</div>`;
