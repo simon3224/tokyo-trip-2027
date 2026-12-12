@@ -865,19 +865,27 @@ function drawPois(){if(!map)return;poiLayer.clearLayers();
  pois.forEach(p=>{const h=HOTELS.map(k=>({k,d:dist(T.PLACES[k].ll,p.ll)})).sort((a,b)=>a.d-b.d)[0];
   L.marker(p.ll,{icon:L.divIcon({className:"",iconSize:[22,22],iconAnchor:[11,11],html:badge(p)}),title:p.n,alt:p.n}).addTo(poiLayer)
    .bindPopup(`<b>${esc(p.n)}</b><br>${p.b?esc(B(p.b).n):LBL[p.c]}${p.hours?`<br>營業：${esc(p.hours)}`:""}<br>離 ${esc(T.PLACES[h.k].n)} 步行約 ${walk(h.d)} 分<br><a href="${gmap(p.ll)}" target="_blank" rel="noopener">Google 地圖</a>`)})}
-async function loadPois(){
- if(pois.length){drawPois();return}
- try{const c=JSON.parse(localStorage.getItem("trip.poi.v2")||"null");if(c&&Date.now()-c.ts<7*864e5){pois=c.pois;poiState=`周邊店家來自 OpenStreetMap（${pois.length} 家），可能不完整。`;drawPois();renderSheet();return}}catch(e){}
- const q=HOTELS.map(k=>{const [a,b]=T.PLACES[k].ll;return `nwr["shop"~"^(convenience|supermarket)$"](around:${R.mart},${a},${b});nwr["amenity"="public_bath"](around:${R.bath},${a},${b});nwr["leisure"~"^(spa|sauna)$"](around:${R.bath},${a},${b});`}).join("");
- const body="data="+encodeURIComponent(`[out:json][timeout:25];(${q});out center tags;`);
- for(const ep of["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
-  try{const r=await fetch(ep,{method:"POST",body,headers:{"Content-Type":"application/x-www-form-urlencoded"}});if(!r.ok)continue;const j=await r.json();
-   pois=j.elements.map(e=>{const t=e.tags||{};return {c:cat(t),b:brandOf(t),n:t["name:ja"]||t.name||t.brand||LBL[cat(t)],hours:t.opening_hours||"",ll:[e.lat??e.center?.lat,e.lon??e.center?.lon]}}).filter(p=>p.ll[0]);
-   poiState=`周邊店家來自 OpenStreetMap（${pois.length} 家），可能不完整。`;
-   try{localStorage.setItem("trip.poi.v2",JSON.stringify({ts:Date.now(),pois}))}catch(e){}
-   drawPois();renderSheet();return}catch(e){}
- }
- poiState="周邊店家暫時載入失敗，稍後重新整理再試。";renderSheet();
+/* Shops load in this order: browser cache (instant) -> pois.json in this site (prepared weekly by a GitHub Action)
+   -> live Overpass query, servers raced in parallel with a timeout. Started at page load, not when the map opens. */
+let poiReq=null;
+const parsePois=j=>j.elements.map(e=>{const t=e.tags||{};return {c:cat(t),b:brandOf(t),n:t["name:ja"]||t.name||t.brand||LBL[cat(t)],hours:t.opening_hours||"",ll:[e.lat??e.center?.lat,e.lon??e.center?.lon]}}).filter(p=>p.ll[0]);
+function setPois(list,save){pois=list;poiState=`周邊店家來自 OpenStreetMap（${pois.length} 家），可能不完整。`;
+ if(save)try{localStorage.setItem("trip.poi.v3",JSON.stringify({ts:Date.now(),pois}))}catch(e){}
+ drawPois();renderSheet()}
+const withTimeout=(ms,f)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return f(c.signal).finally(()=>clearTimeout(t))};
+function loadPois(){
+ if(pois.length){drawPois();return Promise.resolve()}
+ if(poiReq)return poiReq;
+ return poiReq=(async()=>{
+  try{const c=JSON.parse(localStorage.getItem("trip.poi.v3")||"null");if(c&&c.pois&&c.pois.length&&Date.now()-c.ts<30*864e5){setPois(c.pois,false);return}}catch(e){}
+  try{const j=await withTimeout(8000,s=>fetch("pois.json",{signal:s,cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}));const l=parsePois(j);if(l.length){setPois(l,true);return}}catch(e){}
+  const q=HOTELS.map(k=>{const [a,b]=T.PLACES[k].ll;return `nwr["shop"~"^(convenience|supermarket)$"](around:${R.mart},${a},${b});nwr["amenity"="public_bath"](around:${R.bath},${a},${b});nwr["leisure"~"^(spa|sauna)$"](around:${R.bath},${a},${b});`}).join("");
+  const body="data="+encodeURIComponent(`[out:json][timeout:20];(${q});out center tags;`);
+  try{const j=await Promise.any(["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"].map(ep=>
+    withTimeout(20000,s=>fetch(ep,{method:"POST",body,signal:s,headers:{"Content-Type":"application/x-www-form-urlencoded"}}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j.elements||!j.elements.length)throw 0;return j}))));
+   setPois(parsePois(j),true);return}catch(e){}
+  poiReq=null;poiState="周邊店家暫時載入失敗，稍後重新整理再試。";renderSheet();
+ })();
 }
 
 function init(){
@@ -893,6 +901,7 @@ function init(){
  loadPois();
 }
 renderDays();
+loadPois();
 }
 
 </script>
