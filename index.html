@@ -50,9 +50,38 @@ header p{margin:4px 0 0;color:var(--mute)}
   </div>
 </header>
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-#hero{position:relative;height:min(62vh,620px);min-height:380px;background:radial-gradient(120% 90% at 60% 30%,#243070 0%,#0e1330 70%)}
-#hero canvas{display:block;width:100%;height:100%}
+#mapSec{background:var(--bg2);border-bottom:1px solid var(--line)}
+.mbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 18px;max-width:1240px;margin:0 auto}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg.big button{font-size:17px}
+.toggles{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.toggles label{display:flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
+.toggles input{width:18px;height:18px;accent-color:var(--gold)}
+.mwrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:min(70vh,680px);min-height:440px;border-top:1px solid var(--line)}
+#map{height:100%;background:#dfe3ea}
+#side{overflow:auto;background:var(--bg);border-left:1px solid var(--line);padding:16px}
+#side h3{font-size:21px;margin-bottom:4px}
+#side .kv{margin:10px 0 0;font-size:15px;color:var(--mute)}
+#side .kv b{color:var(--ink);display:block;font-size:13px;margin-bottom:2px}
+#side ol{padding-left:20px;margin:6px 0}
+#side li{margin:4px 0}
+#side li button{background:none;border:0;padding:4px 0;text-align:left;color:var(--ink);min-height:36px}
+#side li button:hover{color:var(--gold)}
+#side .legend{display:grid;gap:6px;font-size:14px;color:var(--mute);margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.dotk{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff}
+@media(max-width:820px){.mwrap{grid-template-columns:1fr;height:auto}#map{height:58vh;min-height:380px}#side{border-left:0;border-top:1px solid var(--line);max-height:none}}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);display:grid;place-items:center}
+.pin span{transform:rotate(45deg);font:900 13px/1 "Noto Sans TC",sans-serif;color:#1a1a2e}
+.pin.sel{outline:4px solid #1a1a2e}
+.poi{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.leaflet-tooltip.tt{font:700 13px "Noto Sans TC",sans-serif;padding:2px 8px}
+.leaflet-popup-content{font:14px/1.5 "Noto Sans TC",sans-serif;color:#1a1a2e}
+#globe{position:relative;height:min(70vh,680px);min-height:420px;background:radial-gradient(120% 90% at 60% 30%,#243070 0%,#0e1330 70%);display:none;border-top:1px solid var(--line)}
+#globe canvas{display:block;width:100%;height:100%}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;transform:translate(-50%,-140%);white-space:nowrap;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(14,19,48,.78);border:1px solid rgba(255,255,255,.18);pointer-events:auto;cursor:pointer}
 .lb.region{font-size:18px;font-weight:900;background:none;border:0;transform:translate(-50%,-50%);color:#fff;text-shadow:0 2px 12px #000;pointer-events:none}
@@ -60,7 +89,7 @@ header p{margin:4px 0 0;color:var(--mute)}
 #dayBar{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
 #dayBar button{border:1px solid rgba(255,255,255,.25);background:rgba(14,19,48,.75);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700}
 #dayBar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#pop{position:absolute;left:12px;right:12px;bottom:12px;max-width:440px;background:rgba(22,28,68,.94);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:none;backdrop-filter:blur(6px)}
+#pop{position:absolute;left:12px;right:12px;bottom:12px;max-width:440px;background:rgba(22,28,68,.94);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:none}
 #pop h3{font-size:19px}
 #pop ul{margin:8px 0;padding-left:18px;color:var(--mute);font-size:15px}
 #pop .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -68,14 +97,36 @@ header p{margin:4px 0 0;color:var(--mute)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 #hint{position:absolute;right:12px;top:12px;font-size:13px;color:var(--mute);background:rgba(14,19,48,.6);padding:4px 10px;border-radius:8px}
 #noGL{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mute)}
+#appMsg{background:var(--red);color:#1b0c0a}
+#appMsg .wrap{padding-block:10px;font-weight:700}
 </style>
+<div id="appMsg" hidden><div class="wrap" id="appMsgText"></div></div>
 <div id="signin" hidden><div class="wrap"><span id="signinText">用 Google 帳號登入後，就能看大家的筆記、留言和勾待辦（只限旅伴的帳號）。</span><button class="btn dark" type="button" data-login>用 Google 登入</button></div></div>
-<section id="hero" aria-label="3D 行程地圖">
-  <div id="labels"></div>
-  <div id="dayBar" role="group" aria-label="選擇天數"></div>
-  <div id="hint">拖曳旋轉・滾輪縮放・點景點看細節</div>
-  <div id="pop" role="dialog" aria-live="polite"></div>
-  <div id="noGL">3D 地圖載入中…（若一直沒出現，下方行程與筆記功能仍可正常使用）</div>
+<section id="mapSec" aria-label="行程地圖">
+  <div class="mbar">
+    <div class="seg big" id="cityTabs" role="group" aria-label="地區">
+      <button type="button" data-city="tyo" aria-pressed="true">東京</button>
+      <button type="button" data-city="sdj" aria-pressed="false">仙台</button>
+      <button type="button" data-city="3d" aria-pressed="false">3D 總覽</button>
+    </div>
+    <div class="seg" id="mapDays" role="group" aria-label="天數"></div>
+    <div class="toggles">
+      <label><input type="checkbox" id="tRail" checked>鐵路路線</label>
+      <label><input type="checkbox" id="tRoute" checked>行程動線</label>
+      <label><input type="checkbox" id="tPoi" checked>飯店周邊生活機能</label>
+    </div>
+  </div>
+  <div class="mwrap" id="mwrap">
+    <div id="map"></div>
+    <aside id="side"></aside>
+  </div>
+  <div id="globe">
+    <div id="labels"></div>
+    <div id="dayBar" role="group" aria-label="選擇天數"></div>
+    <div id="hint">拖曳旋轉・滾輪縮放・點景點看細節</div>
+    <div id="pop" role="dialog" aria-live="polite"></div>
+    <div id="noGL">3D 地圖載入中…</div>
+  </div>
 </section>
 
 <style>
@@ -240,26 +291,26 @@ footer ul{padding-left:18px;margin:6px 0}
 const DAYS=[
  {d:1,date:"1/7（四）",title:"出發・抵達羽田",c:"#7aa8ff",sum:"晚班機，落地直接睡"},
  {d:2,date:"1/8（五）",title:"豪德寺・澀谷・生日晚餐",c:"#ff6b5a",sum:"招福貓＋寶可夢＋慶生"},
- {d:3,date:"1/9（六）",title:"仙台一日遊",c:"#ffd166",sum:"隼號、牛舌、伊達政宗"},
+ {d:3,date:"1/9（六）",title:"仙台一日遊",c:"#ffd166",sum:"10 點出發、牛舌、伊達政宗"},
  {d:4,date:"1/10（日）",title:"上野散步・成田返台",c:"#5ce1c6",sum:"晨湯後慢慢去機場"}
 ];
 const PLACES={
- tpe:{n:"桃園機場 T1",ll:[25.0777,121.2328],r:"tpe"},
- hnd:{n:"羽田 T3／Villa Fontaine",ll:[35.5446,139.7681],r:"tyo"},
- candeo:{n:"Candeo Hotels 六本木",ll:[35.6622,139.7303],r:"tyo"},
- gotokuji:{n:"豪德寺",ll:[35.6487,139.6474],r:"tyo"},
- sangen:{n:"三軒茶屋站",ll:[35.6436,139.6706],r:"tyo"},
- shibuya:{n:"澀谷 PARCO",ll:[35.6620,139.6987],r:"tyo"},
- hills:{n:"六本木夜景",ll:[35.6604,139.7292],r:"tyo"},
- tokyoSt:{n:"東京站",ll:[35.6812,139.7671],r:"tyo"},
- dx:{n:"日本橋高島屋",ll:[35.6809,139.7741],r:"tyo"},
- sendaiSt:{n:"仙台站",ll:[38.2601,140.8822],r:"sdj"},
- zuihoden:{n:"瑞鳳殿",ll:[38.2509,140.8782],r:"sdj"},
- aoba:{n:"仙台城跡",ll:[38.2527,140.8563],r:"sdj"},
- parco:{n:"仙台 PARCO",ll:[38.2614,140.8798],r:"sdj"},
- ichiban:{n:"一番町商店街",ll:[38.2604,140.8713],r:"sdj"},
- ueno:{n:"上野",ll:[35.7116,139.7737],r:"tyo"},
- nrt:{n:"成田機場 T1",ll:[35.7647,140.3864],r:"tyo"}
+ tpe:{n:"桃園機場 T1",ll:[25.0777,121.2328],r:"tpe",near:"Peach 在第一航廈報到。"},
+ hnd:{n:"羽田 T3／Villa Fontaine",ll:[35.5446,139.7681],r:"tyo",intro:"Villa Fontaine Grand 羽田空港，與第三航廈室內相連，深夜落地走過去約 2 分鐘。",near:"京急線、東京單軌電車「羽田機場第3航廈」站直通。"},
+ candeo:{n:"Candeo Hotels 六本木",ll:[35.6622,139.7303],r:"tyo",intro:"連住 1/8–1/10 兩晚。頂樓有露天風呂與三溫暖（Sky Spa），早餐 7:00–10:30。",near:"東京 Metro 日比谷線、都營大江戶線「六本木」站步行約 2 分；南北線「六本木一丁目」站約 8 分。"},
+ gotokuji:{n:"豪德寺",ll:[35.6487,139.6474],r:"tyo",intro:"招福貓的發源地，招福殿前排滿上千隻招福貓。寺務所約 8:00–15:00 受理（有資料寫中午休息一小時）。參拜免費。",near:"東急世田谷線「宮之坂」站步行約 5 分；小田急線「豪德寺」站步行約 15 分。宮之坂站沒有置物櫃。"},
+ sangen:{n:"三軒茶屋站",ll:[35.6436,139.6706],r:"tyo",intro:"世田谷線的起點，紅磚車站很有昭和氣氛。",near:"東急田園都市線（一站到澀谷）＋世田谷線。世田谷線沿線只有這站有置物櫃（東急官方資料）。"},
+ shibuya:{n:"澀谷 PARCO",ll:[35.6620,139.6987],r:"tyo",intro:"6F 有 Pokémon Center SHIBUYA 和 Nintendo TOKYO，10:00–21:00。",near:"JR 山手線、東急、京王井之頭線、地鐵銀座線/半藏門線/副都心線「澀谷」站步行約 7 分。"},
+ hills:{n:"六本木夜景",ll:[35.6604,139.7292],r:"tyo",intro:"六本木之丘一帶，晚餐後散步看東京鐵塔。",near:"日比谷線「六本木」站直通。"},
+ tokyoSt:{n:"東京站",ll:[35.6812,139.7671],r:"tyo",intro:"東北新幹線從這裡出發。站內便當店與一番街（拉麵街）選擇很多。",near:"從六本木搭計程車約 15 分最省事；或日比谷線到霞關轉丸之內線。"},
+ dx:{n:"日本橋高島屋",ll:[35.6809,139.7741],r:"tyo",intro:"東館 5F 有 Pokémon Center TOKYO DX，10:30–21:00。",near:"地鐵「日本橋」站直通；東京站八重洲口步行約 5–10 分。"},
+ sendaiSt:{n:"仙台站",ll:[38.2601,140.8822],r:"sdj",intro:"3F 的「牛たん通り」聚集多家牛舌名店。西口巴士總站 16 號是るーぷる仙台乘車處。",near:"JR 東北新幹線、仙石線（往松島）、地鐵南北線/東西線。"},
+ zuihoden:{n:"瑞鳳殿",ll:[38.2509,140.8782],r:"sdj",intro:"伊達政宗的靈廟，金碧輝煌的桃山風格。12–1 月 9:00–16:20（16:00 最後入場），成人 570 円。",near:"るーぷる仙台「瑞鳳殿前」下車步行約 7 分；坡道和階梯多。"},
+ aoba:{n:"仙台城跡",ll:[38.2527,140.8563],r:"sdj",intro:"伊達政宗騎馬像，可俯瞰整個仙台市區。",near:"るーぷる仙台「仙台城跡」站下車。"},
+ parco:{n:"仙台 PARCO",ll:[38.2614,140.8798],r:"sdj",intro:"仙台 PARCO1 3F 有 Pokémon Center TOHOKU，10:00–20:00。",near:"JR 仙台站西口步行約 3 分。"},
+ ichiban:{n:"一番町商店街",ll:[38.2604,140.8713],r:"sdj",intro:"有屋頂的拱廊商店街，冷天也好逛，可以喝毛豆奶昔（ずんだシェイク）。",near:"從仙台站經クリスロード步行約 10 分；地鐵東西線「青葉通一番町」站。"},
+ ueno:{n:"上野",ll:[35.7116,139.7737],r:"tyo",intro:"上野公園、不忍池、阿美橫町。京成上野站搭 Skyliner 直達成田。",near:"日比谷線「上野」站（從六本木直達約 25 分）、京成上野站、JR 上野站。"},
+ nrt:{n:"成田機場 T1",ll:[35.7647,140.3864],r:"tyo",intro:"長榮在第一航廈。",near:"Skyliner「成田機場」站即第一航廈。"}
 };
 const ITEMS=[
  {id:"d1a",d:1,t:"17:55",p:"tpe",h:"桃園 T1 報到",s:"Peach 在第一航廈。三人行李若需托運，請在 Peach 官網先加購（現場加購較貴）。",tip:"Visit Japan Web 先填好，入境 QR 截圖存手機。"},
@@ -275,18 +326,18 @@ const ITEMS=[
  {id:"d2h",d:2,t:"15:15",p:"candeo",h:"Check-in、休息、頂樓 Sky Spa",s:"Check-in 15:00 起。頂樓露天風呂泡一下，換衣服準備晚餐。"},
  {id:"d2i",d:2,t:"18:30",p:"hills",h:"生日大餐 🎂",s:"週五晚、3 人，請盡早訂位並註明生日、要訊息盤。候選見下方「需要決定的事」。"},
  {id:"d2j",d:2,t:"20:30",p:"hills",h:"夜景散步",s:"六本木之丘一帶或往東京鐵塔方向走走，回飯店泡湯。"},
- {id:"d3a",d:3,t:"05:50",p:"candeo",h:"出發去東京站",s:"清晨搭計程車約 15 分鐘最省力。前一晚把隨身包整理好，大行李留在飯店房間（連住兩晚）。"},
- {id:"d3b",d:3,t:"06:10",p:"tokyoSt",h:"東京站買早餐便當",s:"在站內挑個便當帶上車吃。"},
- {id:"d3c",d:3,t:"06:32",p:"tokyoSt",h:"はやぶさ（隼號）→ 仙台",s:"6:32 這班每天都開（6:00 那班只在特定日運行）。全車指定席，東京→仙台約 1 小時 30 分，約 8:00 到。普通車指定席單程約 ¥11,410。",tip:"1/9 是三連休第一天，去回程都現在訂。"},
- {id:"d3d",d:3,t:"09:00",p:"sendaiSt",h:"搭るーぷる仙台（觀光循環巴士）",s:"西口巴士總站 16 號乘車處，首班 9:00，週末約 15 分一班。單次 ¥260，一日券 ¥630，坐 3 次以上就划算。"},
- {id:"d3e",d:3,t:"09:20",p:"zuihoden",h:"瑞鳳殿",s:"伊達政宗的靈廟，華麗的桃山風格建築。坡道與階梯多，冬天注意地面結冰。"},
- {id:"d3f",d:3,t:"10:20",p:"aoba",h:"仙台城跡（青葉城）",s:"伊達政宗騎馬像與俯瞰仙台市景，拍照點。之後搭巴士回仙台站。"},
- {id:"d3g",d:3,t:"11:15",p:"sendaiSt",h:"牛舌午餐",s:"仙台站 3F「牛たん通り」聚集多家名店（如 利久 10:00–21:30）。週六中午排隊多，11:00–11:30 前到最好。"},
- {id:"d3h",d:3,t:"12:45",p:"parco",h:"Pokémon Center TOHOKU 買徽章",s:"仙台 PARCO1 3F，10:00–20:00，仙台站西口步行約 3 分。"},
- {id:"d3i",d:3,t:"13:45",p:"ichiban",h:"一番町・クリスロード商店街散步",s:"有屋頂的商店街，冷天也好逛。喝杯毛豆奶昔（ずんだシェイク）、找咖啡店坐坐。",tip:"體力好可改去松島（JR 仙石線約 40 分），但會比較趕。"},
- {id:"d3j",d:3,t:"16:30",p:"sendaiSt",h:"買伴手禮、搭隼號回東京",s:"東北新幹線傍晚班次很多，訂 17:00 前後出發即可，約 18:30 回到東京。"},
- {id:"d3k",d:3,t:"19:00",p:"dx",h:"（可選）Pokémon Center TOKYO DX＋晚餐",s:"日本橋高島屋 5F，營業到 21:00，離東京站步行約 10 分。澀谷沒買到的可以補。晚餐在東京站一番街（拉麵街）或日本橋吃。"},
- {id:"d3l",d:3,t:"21:30",p:"candeo",h:"回飯店泡湯",s:"早起的一天，早點休息。"},
+ {id:"d3a",d:3,t:"08:00",p:"candeo",h:"睡飽、晨湯、早餐",s:"不用早起。頂樓 Sky Spa 泡個湯，飯店早餐 7:00–10:30。大行李留在房間（連住兩晚），只帶隨身包。"},
+ {id:"d3b",d:3,t:"09:20",p:"tokyoSt",h:"出發去東京站、買便當",s:"計程車約 15 分鐘。在站內買便當或點心帶上車。"},
+ {id:"d3c",d:3,t:"10:18",p:"tokyoSt",h:"はやぶさ・こまち（隼號）→ 仙台",s:"10:18 這班每天都開，全車指定席，約 1 小時 30 分，11:50 左右到仙台。普通車指定席單程約 ¥11,410。",tip:"注意：10:03 那班隼號 13 號在 1/9 停駛，不要訂到它。"},
+ {id:"d3d",d:3,t:"12:00",p:"sendaiSt",h:"牛舌午餐",s:"週六中午排隊多。利久 仙台駅本店（11:00–22:00）可以網路訂位，建議先訂；或到 3F「牛たん通り」挑一家排。"},
+ {id:"d3e",d:3,t:"13:15",p:"parco",h:"Pokémon Center TOHOKU 買徽章",s:"仙台 PARCO1 3F，10:00–20:00，仙台站西口步行約 3 分。"},
+ {id:"d3f",d:3,t:"14:00",p:"sendaiSt",h:"搭るーぷる仙台（觀光循環巴士）",s:"西口巴士總站 16 號乘車處，週末約 15 分一班，末班 16:00 從仙台站發車。單次 ¥260，一日券 ¥630。"},
+ {id:"d3g",d:3,t:"14:20",p:"zuihoden",h:"瑞鳳殿",s:"伊達政宗的靈廟。冬季 16:00 最後入場，所以先來這裡。坡道多，注意結冰。"},
+ {id:"d3h",d:3,t:"15:30",p:"aoba",h:"仙台城跡（青葉城）",s:"政宗騎馬像與市景，傍晚光線很漂亮。之後搭巴士回仙台站。"},
+ {id:"d3i",d:3,t:"16:45",p:"ichiban",h:"一番町・クリスロード商店街",s:"有屋頂的商店街，喝杯毛豆奶昔、找咖啡店坐坐、買伴手禮。"},
+ {id:"d3j",d:3,t:"18:00",p:"sendaiSt",h:"仙台晚餐或買鐵路便當",s:"可以在站內再吃一頓（壽司通り、牛舌），或買便當上車吃。"},
+ {id:"d3k",d:3,t:"18:45",p:"sendaiSt",h:"搭隼號回東京",s:"傍晚每小時都有多班隼號，約 1 小時 30 分，20:15 左右到東京。"},
+ {id:"d3l",d:3,t:"20:45",p:"candeo",h:"回飯店泡湯",s:"計程車或日比谷線回六本木，泡湯休息。"},
  {id:"d4a",d:4,t:"07:30",p:"candeo",h:"晨湯＋早餐",s:"頂樓 Sky Spa 泡晨湯，早餐 7:00–10:30。"},
  {id:"d4b",d:4,t:"09:30",p:"candeo",h:"退房 → 上野",s:"日比谷線六本木站直達上野約 25 分；行李多也可搭計程車。"},
  {id:"d4c",d:4,t:"10:00",p:"ueno",h:"上野公園・不忍池散步",s:"行李寄京成上野站置物櫃或拿在身上，上野公園、不忍池散步，或阿美橫町吃點小東西。約 50–60 分鐘。"},
@@ -296,7 +347,8 @@ const ITEMS=[
 ];
 const TODO=[
  {id:"hotel17",p:1,h:"確認羽田飯店訂房是 1/7 入住",s:"MM860 1/8 00:45 落地，訂成 1/8 會沒有房間。"},
- {id:"shinkansen",p:1,h:"訂 1/9 はやぶさ 去回程指定席",s:"三連休第一天，JR 東日本官網或 Klook 等平台都可訂。"},
+ {id:"shinkansen",p:1,h:"訂 1/9 隼號去回程指定席",s:"去程 10:18、回程 18:45 前後。三連休第一天，JR 東日本官網或 Klook 都可訂。10:03 那班當天停駛。"},
+ {id:"gyutan",p:2,h:"訂 1/9 中午仙台牛舌",s:"利久 仙台駅本店可網路訂位，週六中午排隊多。"},
  {id:"dinner",p:1,h:"訂 1/8 生日晚餐（3 位）",s:"週五晚，註明生日、要訊息盤。"},
  {id:"luggage",p:2,h:"決定 1/8 行李方案，email 飯店確認可先寄放",s:"方案 A 先放 Candeo；方案 B 三軒茶屋站置物櫃。"},
  {id:"taxi",p:2,h:"手機裝 GO 或 Uber，綁好信用卡",s:"叫大型車：3 人＋3 件大行李。"},
@@ -334,15 +386,33 @@ let notes=[],checks={},members={};
 let curDay=2,openSpot=null;
 const status=t=>{$("#syncStatus").textContent=t};
 
+/* ---------- login diagnostics ---------- */
+const UA=navigator.userAgent||"";
+const inApp=()=>/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(UA);
+function inAppMsg(){return /\bLine\//i.test(UA)?"你是在 LINE 裡面打開的，Google 不允許在 LINE 內登入。請點右上角「⋯」→「用預設瀏覽器開啟」，或把網址貼到 Safari／Chrome。":"你是在 App 內建瀏覽器打開的，Google 不允許在這裡登入。請改用 Safari 或 Chrome 打開這個網址。"}
+function showMsg(t){$("#appMsgText").textContent=t;$("#appMsg").hidden=!t;if(t)$("#appMsg").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function explain(err){const c=(err&&err.code)||"";const map={
+ "auth/unauthorized-domain":"Firebase 還沒把這個網址加入授權網域。請 Simon 到 Firebase → Authentication → 設定 → 授權網域，新增 "+location.hostname+"。",
+ "auth/operation-not-allowed":"Firebase 還沒啟用 Google 登入。請 Simon 到 Authentication → 登入方式 → 啟用 Google。",
+ "auth/invalid-api-key":"網頁裡的 firebaseConfig 設定有錯字（apiKey），請 Simon 從 Firebase 主控台重新複製貼上。",
+ "auth/api-key-not-valid.-please-pass-a-valid-api-key.":"網頁裡的 firebaseConfig 設定有錯字（apiKey），請 Simon 從 Firebase 主控台重新複製貼上。",
+ "auth/popup-blocked":"瀏覽器擋住了登入視窗，請允許這個網站的彈出式視窗後再按一次。",
+ "auth/network-request-failed":"網路連不到 Google，請換個網路再試。",
+ "auth/internal-error":"登入發生內部錯誤，常見原因是在 App 內建瀏覽器開啟。請改用 Safari／Chrome。",
+ "auth/web-storage-unsupported":"瀏覽器關閉了 Cookie／網站資料（例如無痕模式或 Safari 阻擋所有 Cookie），請開啟後再試。"};
+ return (map[c]||"登入失敗")+(c?"（錯誤代碼："+c+"）":"")}
+if(/\bLine\//i.test(UA)&&!/openExternalBrowser=1/.test(location.search)){const u=new URL(location.href);u.searchParams.set("openExternalBrowser","1");location.replace(u.toString())}
+if(inApp())setTimeout(()=>showMsg(inAppMsg()),300);
+
 /* ---------- auth UI ---------- */
 function renderAuth(){
  const el=$("#auth");
- if(me){el.innerHTML=`<span class="chip">${safeImg(me.photo)}<b>${esc(me.name)}</b></span> <button class="chip" type="button" data-logout>登出</button>`}
+ if(me){el.innerHTML=`<span class="chip" title="${esc(me.email||"")}">${safeImg(me.photo)}<b>${esc(me.name)}</b></span> <button class="chip" type="button" data-logout>登出</button>`}
  else el.innerHTML=`<button class="chip" type="button" data-login><b>用 Google 登入</b></button>`;
  $("#signin").hidden=!!me;
 }
 document.addEventListener("click",e=>{
- if(e.target.closest("[data-login]")){api?api.signIn().catch(err=>status("登入失敗："+(err.code||err.message))):status("登入功能載入中，請稍候再試")}
+ if(e.target.closest("[data-login]")){if(inApp()){showMsg(inAppMsg());return}api?api.signIn().catch(err=>showMsg(explain(err))):showMsg("登入功能還沒載入完成。如果一直這樣，可能是網路擋住了 Google 的服務，請換個網路或瀏覽器再試。")}
  if(e.target.closest("[data-logout]")&&api)api.signOut();
 });
 function renderMates(){const ns=Object.values(members).map(m=>m.name).filter(Boolean);$("#mates").textContent=ns.length?"旅伴："+[...new Set(ns)].join("、"):""}
@@ -367,7 +437,7 @@ function renderDay(){
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b)setDay(+b.dataset.d,true)});
 $("#dayView").addEventListener("click",e=>{
  const n=e.target.closest("[data-note]");if(n){openDrawer(n.dataset.note);return}
- const m=e.target.closest("[data-map]");if(m){window.TRIP.emit("place",itemById(m.dataset.map).p);$("#hero").scrollIntoView({behavior:"smooth"})}
+ const m=e.target.closest("[data-map]");if(m){window.TRIP.emit("place",itemById(m.dataset.map).p);$("#mapSec").scrollIntoView({behavior:"smooth"})}
 });
 function setDay(d,fromTab){curDay=d;renderTabs();renderDay();if(fromTab)window.TRIP.emit("day",d)}
 
@@ -422,8 +492,8 @@ window.APP={
  setNotes(a){notes=a;renderBoard();renderDrawer();renderDay()},
  setChecks(o){checks=o;renderTodo()},
  setMembers(o){members=o;renderMates()},
- status,
- denied(){status("這個 Google 帳號不在旅伴名單內，請換帳號或請 Simon 把你加進去");$("#signinText").textContent="這個帳號沒有權限。請登出後改用旅伴名單內的 Google 帳號。";$("#signin").hidden=false}
+ status,showMsg,explain,
+ denied(){status("這個 Google 帳號沒有權限");showMsg("你登入的是 "+((me&&me.email)||"這個帳號")+"，它不在 Firestore 規則的旅伴名單裡。請 Simon 確認規則裡的信箱拼字一樣（全部小寫），並且有按「發布」。");$("#signinText").textContent="這個帳號沒有權限。請登出後改用旅伴名單內的 Google 帳號。";$("#signin").hidden=false}
 };
 /* ---------- bridge: 3D map ---------- */
 const handlers={};
@@ -433,6 +503,134 @@ window.TRIP={DAYS,PLACES,ITEMS,
  openNotes:openDrawer,showDay(d){setDay(d,false)},noteCount
 };
 refreshAll();
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const T=window.TRIP;const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const side=$("#side");
+const dayColor=d=>(T.DAYS.find(x=>x.d===d)||{c:"#999"}).c;
+const gmap=ll=>`https://www.google.com/maps/search/?api=1&query=${ll[0]},${ll[1]}`;
+let city="tyo",day=0,sel=null;
+
+if(!window.L){$("#map").innerHTML='<p style="padding:20px;color:#333">地圖載入失敗，請檢查網路後重新整理。下方行程照常可用。</p>'}
+else{
+const map=L.map("map",{zoomSnap:.5}).setView([35.67,139.72],12);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+const rail=L.tileLayer("https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png",{maxZoom:19,opacity:.85,attribution:'鐵路 <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a>'}).addTo(map);
+const routeLayer=L.layerGroup().addTo(map),pinLayer=L.layerGroup().addTo(map),poiLayer=L.layerGroup().addTo(map);
+const pins={};
+
+/* ----- itinerary helpers ----- */
+const itemsOf=(d,r)=>T.ITEMS.filter(i=>(!d||i.d===d)&&T.PLACES[i.p].r===r);
+function seqOf(d,r){const s=[];T.ITEMS.filter(i=>i.d===d).forEach(i=>{if(T.PLACES[i.p].r!==r)return;if(s[s.length-1]!==i.p)s.push(i.p)});return s}
+function placesShown(){const ks=new Set(itemsOf(day,city).map(i=>i.p));return [...ks]}
+
+/* ----- draw ----- */
+function pinIcon(k,label,color){return L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,30],html:`<div class="pin${sel===k?" sel":""}" style="background:${color}"><span>${esc(label)}</span></div>`})}
+function draw(fit){
+ routeLayer.clearLayers();pinLayer.clearLayers();
+ const shown=placesShown();
+ const days=day?[day]:T.DAYS.map(x=>x.d);
+ if($("#tRoute").checked)days.forEach(d=>{const s=seqOf(d,city);if(s.length<2)return;
+  L.polyline(s.map(k=>T.PLACES[k].ll),{color:dayColor(d),weight:day?5:3,opacity:day?.9:.55,dashArray:"8 8"}).addTo(routeLayer)});
+ shown.forEach(k=>{const p=T.PLACES[k];
+  const firstDay=day||T.ITEMS.find(i=>i.p===k).d;
+  const order=day?[...new Set(seqOf(day,city))].indexOf(k)+1:"";
+  const m=L.marker(p.ll,{icon:pinIcon(k,order||"•",dayColor(firstDay)),zIndexOffset:sel===k?1000:0,keyboard:true,title:p.n}).addTo(pinLayer);
+  m.bindTooltip(p.n,{direction:"top",offset:[0,-30],className:"tt",permanent:!!day});
+  m.on("click",()=>select(k));pins[k]=m});
+ if(fit){let ks=shown;if(city==="tyo"&&!day)ks=ks.filter(k=>k!=="nrt");
+  if(ks.length)map.fitBounds(L.latLngBounds(ks.map(k=>T.PLACES[k].ll)),{padding:[50,50],maxZoom:15})}
+ renderSide();
+}
+
+/* ----- side panel ----- */
+function dayList(){
+ const ds=day?[day]:[...new Set(itemsOf(0,city).map(i=>i.d))];
+ return ds.map(d=>{const its=itemsOf(d,city);return `<h4 style="margin:12px 0 4px;color:${dayColor(d)}">Day ${d}・${esc(T.DAYS.find(x=>x.d===d).date)}</h4><ol>${its.map(i=>`<li><button type="button" data-k="${i.p}">${i.t}　${esc(i.h)}</button></li>`).join("")}</ol>`}).join("")}
+function legend(){return `<div class="legend"><div><span class="dotk" style="background:#2fbf71"></span>便利商店</div><div><span class="dotk" style="background:#ff9f1c"></span>超市</div><div><span class="dotk" style="background:#3a86ff"></span>錢湯／溫泉／Spa</div><div>彩色細線＝JR、私鐵與地鐵（OpenRailwayMap）。放大後會出現站名與路線。</div><div id="poiState">${poiState}</div></div>`}
+function renderSide(){
+ if(!sel){side.innerHTML=`<h3>${city==="sdj"?"仙台一日遊":"東京行程"}</h3><p class="kv">點地圖上的標記或下面的行程，看景點介紹、附近車站與周邊。</p>${dayList()}${legend()}`;return}
+ const p=T.PLACES[sel];const its=T.ITEMS.filter(i=>i.p===sel);
+ const near=nearPois(sel);
+ side.innerHTML=`<button class="mini" type="button" data-back>← 回到列表</button>
+ <h3 style="margin-top:10px">${esc(p.n)}</h3>
+ ${p.intro?`<p class="kv"><b>介紹</b>${esc(p.intro)}</p>`:""}
+ ${p.near?`<p class="kv"><b>附近交通</b>${esc(p.near)}</p>`:""}
+ <p class="kv"><b>這一站的行程</b></p><ol>${its.map(i=>`<li>Day ${i.d} ${i.t}　${esc(i.h)} <button class="mini" type="button" data-note="${i.id}">筆記${T.noteCount(i.id)?`（${T.noteCount(i.id)}）`:""}</button></li>`).join("")}</ol>
+ ${near}
+ <p class="kv"><a href="${gmap(p.ll)}" target="_blank" rel="noopener" style="color:var(--blue)">在 Google 地圖開啟／導航 ↗</a></p>${legend()}`;
+}
+side.addEventListener("click",e=>{
+ const b=e.target.closest("[data-k]");if(b){select(b.dataset.k);return}
+ if(e.target.closest("[data-back]")){sel=null;draw(false);return}
+ const n=e.target.closest("[data-note]");if(n)T.openNotes(n.dataset.note);
+});
+function select(k){sel=k;const p=T.PLACES[k];if(p.r!==city&&p.r!=="tpe"){setCity(p.r,false)}draw(false);map.flyTo(p.ll,Math.max(map.getZoom(),15),{duration:.8});
+ if(innerWidth<=820)side.scrollIntoView({behavior:"smooth",block:"nearest"})}
+
+/* ----- controls ----- */
+function renderDays(){
+ const el=$("#mapDays");
+ if(city==="3d"){el.innerHTML="";return}
+ const ds=city==="sdj"?[]:[0,...T.DAYS.map(x=>x.d)];
+ el.innerHTML=ds.map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===day}">${d?`Day ${d}`:"全部"}</button>`).join("");
+}
+function setCity(c,fit=true){
+ city=c;[...$("#cityTabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.city===c));
+ const is3d=c==="3d";$("#mwrap").style.display=is3d?"none":"";$("#globe").style.display=is3d?"block":"none";
+ if(c==="sdj")day=3;else if(c==="tyo"&&day===3&&fit)day=0;
+ renderDays();if(!is3d){map.invalidateSize();if(fit){sel=null;draw(true)}}
+}
+$("#cityTabs").addEventListener("click",e=>{const b=e.target.closest("[data-city]");if(b)setCity(b.dataset.city)});
+$("#mapDays").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;day=+b.dataset.d;sel=null;renderDays();draw(true);if(day)T.showDay(day)});
+$("#tRail").addEventListener("change",e=>e.target.checked?rail.addTo(map):map.removeLayer(rail));
+$("#tRoute").addEventListener("change",()=>draw(false));
+$("#tPoi").addEventListener("change",e=>{if(e.target.checked){poiLayer.addTo(map);loadPois()}else map.removeLayer(poiLayer)});
+T.on("day",d=>{if(city==="3d")return;if(city==="sdj"&&d!==3)setCity("tyo",false);day=d;sel=null;renderDays();draw(true)});
+T.on("place",k=>{const r=T.PLACES[k].r;if(r==="tpe")return;if(city==="3d")setCity(r,false);select(k)});
+
+/* ----- nearby convenience stores / supermarkets / baths (OpenStreetMap, live) ----- */
+const HOTELS=["candeo","hnd"];
+const R={conv:700,mart:900,bath:2000};
+let pois=[],poiState="周邊店家載入中…";
+const cat=t=>t.shop==="convenience"?"conv":t.shop==="supermarket"?"mart":"bath";
+const COL={conv:"#2fbf71",mart:"#ff9f1c",bath:"#3a86ff"},LBL={conv:"便利商店",mart:"超市",bath:"錢湯／溫泉"};
+function dist(a,b){const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.round(Math.hypot(x,y)*6371000)}
+function nearPois(k){
+ if(!HOTELS.includes(k))return"";
+ if(!pois.length)return `<p class="kv"><b>飯店周邊</b>${esc(poiState)}</p>`;
+ const here=T.PLACES[k].ll;
+ const rows=["conv","mart","bath"].map(c=>{const l=pois.filter(p=>p.c===c).map(p=>({...p,d:dist(here,p.ll)})).filter(p=>p.d<=R[c]).sort((a,b)=>a.d-b.d).slice(0,5);
+  return `<p class="kv"><b><span class="dotk" style="background:${COL[c]}"></span>${LBL[c]}</b>${l.length?l.map(p=>`${esc(p.n)}　步行約 ${Math.max(1,Math.round(p.d/80))} 分`).join("<br>"):"附近沒有找到資料"}</p>`}).join("");
+ return rows+(k==="candeo"?`<p class="kv"><b>館內</b>頂樓 Sky Spa 露天風呂＋三溫暖，房客可用。</p>`:"");
+}
+function drawPois(){poiLayer.clearLayers();
+ pois.forEach(p=>{const m=L.marker(p.ll,{icon:L.divIcon({className:"",iconSize:[16,16],iconAnchor:[8,8],html:`<div class="poi" style="background:${COL[p.c]}"></div>`}),title:p.n}).addTo(poiLayer);
+  const h=HOTELS.map(k=>({k,d:dist(T.PLACES[k].ll,p.ll)})).sort((a,b)=>a.d-b.d)[0];
+  m.bindTooltip(p.n,{direction:"top",className:"tt"});
+  m.bindPopup(`<b>${esc(p.n)}</b><br>${LBL[p.c]}${p.hours?`<br>營業：${esc(p.hours)}`:""}<br>離 ${esc(T.PLACES[h.k].n)} 步行約 ${Math.max(1,Math.round(h.d/80))} 分<br><a href="${gmap(p.ll)}" target="_blank" rel="noopener">Google 地圖 ↗</a>`)})}
+async function loadPois(){
+ if(pois.length)return;
+ try{const c=JSON.parse(localStorage.getItem("trip.poi.v1")||"null");if(c&&Date.now()-c.ts<7*864e5){pois=c.pois;poiState=`OpenStreetMap 資料（${pois.length} 家），可能不完整`;drawPois();renderSide();return}}catch(e){}
+ const q=HOTELS.map(k=>{const [a,b]=T.PLACES[k].ll;return `nwr["shop"~"^(convenience|supermarket)$"](around:${R.mart},${a},${b});nwr["amenity"="public_bath"](around:${R.bath},${a},${b});nwr["leisure"~"^(spa|sauna)$"](around:${R.bath},${a},${b});`}).join("");
+ const body="data="+encodeURIComponent(`[out:json][timeout:25];(${q});out center tags;`);
+ for(const ep of["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
+  try{const r=await fetch(ep,{method:"POST",body,headers:{"Content-Type":"application/x-www-form-urlencoded"}});if(!r.ok)continue;const j=await r.json();
+   pois=j.elements.map(e=>{const t=e.tags||{};return {c:cat(t),n:t["name:ja"]||t.name||t.brand||LBL[cat(t)],hours:t.opening_hours||"",ll:[e.lat??e.center?.lat,e.lon??e.center?.lon]}}).filter(p=>p.ll[0]);
+   poiState=`OpenStreetMap 資料（${pois.length} 家），可能不完整`;
+   try{localStorage.setItem("trip.poi.v1",JSON.stringify({ts:Date.now(),pois}))}catch(e){}
+   drawPois();renderSide();return}catch(e){}
+ }
+ poiState="周邊店家暫時載入失敗，稍後重新整理再試。";renderSide();
+}
+
+renderDays();draw(true);loadPois();
+}
 }
 </script>
 
@@ -448,7 +646,7 @@ const firebaseConfig = {
 };
 /* ================================================================================== */
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 {
 const APP=window.APP;
@@ -458,11 +656,15 @@ const fs=getFirestore(app);
 const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
 let unsubs=[];
 const stop=()=>{unsubs.forEach(f=>f());unsubs=[]};
-const onErr=e=>{if(e&&e.code==="permission-denied")APP.denied();else APP.status("同步錯誤："+(e&&e.code||e))};
+const onErr=e=>{const c=e&&e.code||String(e);
+ if(c==="permission-denied")APP.denied();
+ else if(c==="not-found"||c==="failed-precondition")APP.showMsg("Firestore 資料庫還沒建立。請 Simon 到 Firebase → Firestore Database → 建立資料庫。（錯誤代碼："+c+"）");
+ else APP.showMsg("同步資料時發生錯誤（錯誤代碼："+c+"）")};
+getRedirectResult(auth).catch(e=>APP.showMsg(APP.explain(e)));
 APP.setApi({
  async signIn(){try{await signInWithPopup(auth,provider)}catch(e){
-  if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/cancelled-popup-request"].includes(e.code))return signInWithRedirect(auth,provider);
-  if(e.code==="auth/popup-closed-by-user")return;throw e}},
+  if(e.code==="auth/operation-not-supported-in-this-environment")return signInWithRedirect(auth,provider);
+  if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request")return;throw e}},
  signOut:()=>signOut(auth),
  saveNote:n=>setDoc(doc(fs,"notes",n.id),n),
  deleteNote:id=>deleteDoc(doc(fs,"notes",id)),
@@ -471,7 +673,7 @@ APP.setApi({
 onAuthStateChanged(auth,u=>{
  stop();
  if(!u){APP.setUser(null);return}
- const me={uid:u.uid,name:u.displayName||u.email||"旅伴",photo:u.photoURL||""};
+ const me={uid:u.uid,name:u.displayName||u.email||"旅伴",photo:u.photoURL||"",email:u.email||""};APP.showMsg("");
  APP.setUser(me);APP.status("同步中…");
  unsubs.push(onSnapshot(collection(fs,"notes"),s=>{APP.setNotes(s.docs.map(d=>({...d.data(),id:d.id})));APP.status("已同步・旅伴都看得到")},onErr));
  unsubs.push(onSnapshot(collection(fs,"checks"),s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());APP.setChecks(o)},onErr));
@@ -486,9 +688,9 @@ onAuthStateChanged(auth,u=>{
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 {
-const T=window.TRIP;const hero=document.getElementById("hero");const labelsEl=document.getElementById("labels");const pop=document.getElementById("pop");
+const T=window.TRIP;const hero=document.getElementById("globe");const labelsEl=document.getElementById("labels");const pop=document.getElementById("pop");
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){document.getElementById("noGL").style.display="grid";document.getElementById("noGL").textContent="這台裝置無法顯示 3D 地圖，下方行程與筆記照常可用。";throw e}
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){document.getElementById("noGL").style.display="grid";document.getElementById("noGL").textContent="這台裝置無法顯示 3D 總覽，請改看「東京」「仙台」地圖。";throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));hero.prepend(renderer.domElement);document.getElementById("noGL").style.display="none";
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0e1330,180,520);
 const cam=new THREE.PerspectiveCamera(45,1,0.1,2000);
@@ -528,7 +730,7 @@ for(const k in P){
 }
 
 /* routes per day */
-const ORDER={1:["tpe","hnd"],2:["hnd","candeo","gotokuji","sangen","shibuya","candeo","hills"],3:["candeo","tokyoSt","sendaiSt","zuihoden","aoba","sendaiSt","parco","ichiban","sendaiSt","tokyoSt","dx","candeo"],4:["candeo","ueno","nrt","tpe"]};
+const ORDER={1:["tpe","hnd"],2:["hnd","candeo","gotokuji","sangen","shibuya","candeo","hills"],3:["candeo","tokyoSt","sendaiSt","parco","sendaiSt","zuihoden","aoba","ichiban","sendaiSt","tokyoSt","candeo"],4:["candeo","ueno","nrt","tpe"]};
 const routes={};
 for(const d in ORDER){
  const pts=[];const seq=ORDER[d];
@@ -579,7 +781,7 @@ renderer.domElement.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clie
 ctr.addEventListener("start",()=>{tween=null});
 
 /* resize */
-function size(){const w=hero.clientWidth,h=hero.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function size(){const w=hero.clientWidth,h=hero.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(size);ro.observe(hero);size();
 {const v=VIEW[2];cam.position.set(v.t[0]+60,90,v.t[2]+120);ctr.target.set(...v.t)}
 setDay(2,true);
@@ -588,7 +790,7 @@ setDay(2,true);
 const v3=new THREE.Vector3();
 function place(el,p,show){v3.copy(p).project(cam);if(!show||v3.z>1){el.style.display="none";return}el.style.display="block";el.style.left=((v3.x+1)/2*hero.clientWidth)+"px";el.style.top=((1-v3.y)/2*hero.clientHeight)+"px"}
 const clock=new THREE.Clock();
-function frame(now){
+function frame(now){if(!hero.offsetParent){requestAnimationFrame(frame);return}
  const t=clock.getElapsedTime();
  if(tween){const k=Math.min(1,(now-tween.s)/tween.dur);const e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;cam.position.lerpVectors(tween.p0,tween.p1,e);ctr.target.lerpVectors(tween.t0,tween.t1,e);if(k>=1)tween=null}
  ctr.update();
