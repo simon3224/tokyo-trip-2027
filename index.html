@@ -110,6 +110,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .chips button[aria-pressed=true]{color:var(--red);font-weight:700;box-shadow:inset 0 -3px 0 var(--red)}
 .mstage{--peek:112px;position:relative;flex:1}
 #map{position:absolute;inset:0;background:#EDEDED}
+.base-gray{filter:grayscale(1) brightness(1.05) contrast(.9)}
 #globe{position:absolute;inset:0;background:#fff;display:none}
 .fab{position:absolute;z-index:500;right:12px;display:grid;place-items:center;width:48px;height:48px;background:var(--bg);border:1px solid var(--ink)}
 #locBtn{bottom:calc(var(--peek) + 12px)}
@@ -793,7 +794,7 @@ function init(){
  if(!window.L){$("#map").innerHTML='<p style="padding:20px">地圖載入失敗，請檢查網路後重新整理。</p>';return}
  map=L.map("map",{zoomSnap:.5,zoomControl:false}).setView([35.67,139.72],12);
  L.control.zoom({position:"topright"}).addTo(map);
- L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,className:"base-gray",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
  rail=L.tileLayer("https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png",{maxZoom:19,opacity:.9,attribution:'<a href="https://www.openrailwaymap.org/">OpenRailwayMap</a>'});
  if($("#tRail").checked)rail.addTo(map);
  routeLayer=L.layerGroup().addTo(map);pinLayer=L.layerGroup().addTo(map);poiLayer=L.layerGroup();if($("#tPoi").checked)poiLayer.addTo(map);
