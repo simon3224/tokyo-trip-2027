@@ -373,14 +373,14 @@ const PLACES={
  shibuya:{n:"澀谷 PARCO",ll:[35.6620,139.6987],r:"tyo",intro:"6F 有 Pokémon Center SHIBUYA 和 Nintendo TOKYO，10:00–21:00。",near:"JR 山手線、東急、京王井之頭線、地鐵銀座線/半藏門線/副都心線「澀谷」站步行約 7 分。"},
  hills:{n:"六本木夜景",ll:[35.6604,139.7292],r:"tyo",intro:"六本木之丘一帶，晚餐後散步看東京鐵塔。",near:"日比谷線「六本木」站直通。"},
  tokyoSt:{n:"東京站",ll:[35.6812,139.7671],r:"tyo",intro:"東北新幹線從這裡出發。站內便當店與一番街（拉麵街）選擇很多。",near:"從六本木搭計程車約 15 分最省事；或日比谷線到霞關轉丸之內線。"},
- dx:{n:"日本橋高島屋",ll:[35.6809,139.7741],r:"tyo",intro:"東館 5F 有 Pokémon Center TOKYO DX，10:30–21:00。",near:"地鐵「日本橋」站直通；東京站八重洲口步行約 5–10 分。"},
+ dx:{n:"Pokémon Center TOKYO DX",ll:[35.6809,139.7741],r:"tyo",intro:"日本橋高島屋 S.C. 東館 5F，10:30–21:00。東京最大的寶可夢中心，有店舖限定商品與店名 Logo 徽章，同層有預約制的 Pokémon Café。",near:"地鐵「日本橋」站直通；東京站八重洲口步行約 5–10 分。"},
  sendaiSt:{n:"仙台站",ll:[38.2601,140.8822],r:"sdj",intro:"3F 的「牛たん通り」聚集多家牛舌名店。西口巴士總站 16 號是るーぷる仙台乘車處。",near:"JR 東北新幹線、仙石線（往松島）、地鐵南北線/東西線。"},
  zuihoden:{n:"瑞鳳殿",ll:[38.2509,140.8782],r:"sdj",intro:"伊達政宗的靈廟，金碧輝煌的桃山風格。12–1 月 9:00–16:20（16:00 最後入場），成人 570 円。",near:"るーぷる仙台「瑞鳳殿前」下車步行約 7 分；坡道和階梯多。"},
  aoba:{n:"仙台城跡",ll:[38.2527,140.8563],r:"sdj",intro:"伊達政宗騎馬像，可俯瞰整個仙台市區。",near:"るーぷる仙台「仙台城跡」站下車。"},
  parco:{n:"仙台 PARCO",ll:[38.2614,140.8798],r:"sdj",intro:"仙台 PARCO1 3F 有 Pokémon Center TOHOKU，10:00–20:00。",near:"JR 仙台站西口步行約 3 分。"},
  ichiban:{n:"一番町商店街",ll:[38.2604,140.8713],r:"sdj",intro:"有屋頂的拱廊商店街，冷天也好逛，可以喝毛豆奶昔（ずんだシェイク）。",near:"從仙台站經クリスロード步行約 10 分；地鐵東西線「青葉通一番町」站。"},
  ueno:{n:"上野",ll:[35.7116,139.7737],r:"tyo",intro:"上野公園、不忍池、阿美橫町。京成上野站搭 Skyliner 直達成田。",near:"日比谷線「上野」站（從六本木直達約 25 分）、京成上野站、JR 上野站。"},
- nrt:{n:"成田機場 T1",ll:[35.7647,140.3864],r:"tyo",intro:"長榮在第一航廈。",near:"Skyliner「成田機場」站即第一航廈。"}
+ nrt:{n:"成田機場 T1",ll:[35.7647,140.3864],r:"tyo",intro:"長榮在第一航廈。南翼 4F（出境安檢前）有 Pokémon Store 成田空港店，9:00–20:00。",near:"Skyliner「成田機場」站即第一航廈。"}
 };
 const ITEMS=[
  {id:"d1a",d:1,t:"17:55",p:"tpe",h:"桃園 T1 報到",s:"Peach 在第一航廈。三人行李若需托運，請在 Peach 官網先加購（現場加購較貴）。",tip:"Visit Japan Web 先填好，入境 QR 截圖存手機。"},
@@ -393,7 +393,8 @@ const ITEMS=[
  {id:"d2e",d:2,t:"12:00",p:"sangen",h:"世田谷線到三軒茶屋",s:"從宮之坂站搭兩節車廂的路面電車，運氣好會遇到招き猫塗裝列車。三軒茶屋轉田園都市線一站到澀谷。"},
  {id:"d2f",d:2,t:"12:40",p:"shibuya",h:"澀谷午餐",s:"澀谷 PARCO 或周邊吃午餐，不趕時間。"},
  {id:"d2g",d:2,t:"13:45",p:"shibuya",h:"Pokémon Center SHIBUYA 買徽章",s:"澀谷 PARCO 6F，10:00–21:00。同層還有 Nintendo TOKYO。",tip:"各店限定款不同，想要的款式先列在這一站的筆記裡。"},
- {id:"d2h",d:2,t:"15:15",p:"candeo",h:"Check-in、休息、頂樓 Sky Spa",s:"Check-in 15:00 起。頂樓露天風呂泡一下，換衣服準備晚餐。"},
+ {id:"d2h",d:2,t:"15:15",p:"candeo",h:"Check-in、放好行李",s:"Check-in 15:00 起。放好行李、整理一下就出門，不泡湯。"},
+ {id:"d2x",d:2,t:"15:45",p:"dx",h:"Pokémon Center TOKYO DX 再買徽章",s:"日本橋高島屋 S.C. 東館 5F，10:30–21:00。每家店有自己的店舖限定「ロゴピンズ」（店名 Logo 徽章），和澀谷的款式不同。從六本木搭計程車約 20 分；或日比谷線到銀座轉銀座線到日本橋，約 25 分。",tip:"17:30 前離開，回飯店換衣服準備 18:30 的晚餐剛好。同層的 Pokémon Café 是預約制，想去要先上網訂。"},
  {id:"d2i",d:2,t:"18:30",p:"hills",h:"生日大餐",s:"週五晚、3 人，請盡早訂位並註明生日、要訊息盤。候選見下方「需要決定的事」。"},
  {id:"d2j",d:2,t:"20:30",p:"hills",h:"夜景散步",s:"六本木之丘一帶或往東京鐵塔方向走走，回飯店泡湯。"},
  {id:"d3a",d:3,t:"08:00",p:"candeo",h:"睡飽、晨湯、早餐",s:"不用早起。頂樓 Sky Spa 泡個湯，飯店早餐 7:00–10:30。大行李留在房間（連住兩晚），只帶隨身包。"},
@@ -406,13 +407,14 @@ const ITEMS=[
  {id:"d3h",d:3,t:"15:30",p:"aoba",h:"仙台城跡（青葉城）",s:"政宗騎馬像與市景，傍晚光線很漂亮。之後搭巴士回仙台站。"},
  {id:"d3i",d:3,t:"16:45",p:"ichiban",h:"一番町・クリスロード商店街",s:"有屋頂的商店街，喝杯毛豆奶昔、找咖啡店坐坐、買伴手禮。"},
  {id:"d3j",d:3,t:"18:00",p:"sendaiSt",h:"仙台晚餐或買鐵路便當",s:"可以在站內再吃一頓（壽司通り、牛舌），或買便當上車吃。"},
- {id:"d3k",d:3,t:"18:45",p:"sendaiSt",h:"搭隼號回東京",s:"傍晚每小時都有多班隼號，約 1 小時 30 分，20:15 左右到東京。"},
+ {id:"d3k",d:3,t:"18:45",p:"sendaiSt",h:"搭隼號回東京",s:"傍晚每小時都有多班隼號，約 1 小時 30 分，20:15 左右到東京。",tip:"東京站一番街有 Pokémon Store 東京駅店（營業到 20:30）。想順路逛的話，改搭早一班隼號比較從容。"},
  {id:"d3l",d:3,t:"20:45",p:"candeo",h:"回飯店泡湯",s:"計程車或日比谷線回六本木，泡湯休息。"},
  {id:"d4a",d:4,t:"07:30",p:"candeo",h:"晨湯＋早餐",s:"頂樓 Sky Spa 泡晨湯，早餐 7:00–10:30。"},
  {id:"d4b",d:4,t:"09:30",p:"candeo",h:"退房，前往上野",s:"日比谷線六本木站直達上野約 25 分；行李多也可搭計程車。"},
  {id:"d4c",d:4,t:"10:00",p:"ueno",h:"上野公園・不忍池散步",s:"行李寄京成上野站置物櫃或拿在身上，上野公園、不忍池散步，或阿美橫町吃點小東西。約 50–60 分鐘。"},
  {id:"d4d",d:4,t:"10:50",p:"ueno",h:"Skyliner 前往成田",s:"京成上野到成田機場站（T1）約 45 分，約 ¥2,500。週日時刻請查假日時刻表，選 10:40–11:00 左右的班次。"},
- {id:"d4e",d:4,t:"11:40",p:"nrt",h:"抵達成田 T1 南翼",s:"長榮在第一航廈。辦理登機、退稅確認、逛免稅店。"},
+ {id:"d4e",d:4,t:"11:40",p:"nrt",h:"抵達成田 T1 南翼",s:"長榮在第一航廈。先辦理登機、托運行李。"},
+ {id:"d4e2",d:4,t:"12:10",p:"nrt",h:"Pokémon Store 成田空港店（最後一站徽章）",s:"就在第一航廈南翼 4F（出境安檢前），9:00–20:00。有機長、空服員造型的成田空港限定皮卡丘。逛完再過安檢。"},
  {id:"d4f",d:4,t:"14:00",p:"nrt",h:"BR197 起飛，17:05 抵達桃園",s:"旅程結束！"}
 ];
 const TODO=[
@@ -427,7 +429,7 @@ const TODO=[
  {id:"suica",p:3,h:"手機 Suica／PASMO＋日本 eSIM",s:"搭電車、買東西都方便。"},
  {id:"warm",p:3,h:"仙台保暖裝備",s:"比東京冷，可能結冰：防滑鞋、手套、暖暖包。"},
  {id:"skyliner",p:3,h:"預購 1/10 Skyliner",s:"週日返程旅客多，選好班次。"},
- {id:"badges",p:3,h:"列出想買的寶可夢徽章",s:"在澀谷、仙台站點筆記各自記下來。"}
+ {id:"badges",p:3,h:"列出想買的寶可夢徽章",s:"這趟會經過 5 家：澀谷、TOKYO DX、仙台 TOHOKU、東京駅店（看時間）、成田空港店。各自在該站的筆記記下想要的款式。"}
 ];
 const OPTS=[
  {id:"lugA",g:"luggage",tag:"推薦",h:"行李方案 A：先放 Candeo 六本木",s:"羽田搭大型計程車到 Candeo 寄放行李（約 30 分），輕裝去豪德寺，下午回來 check-in。不用找置物櫃，最輕鬆。"},
@@ -717,7 +719,7 @@ function renderSheet(){
  ${nearPois(sel)}
  <p class="kv"><a class="act tap" href="${gmap(p.ll)}" target="_blank" rel="noopener" style="text-decoration:none">${ic("ext")}在 Google 地圖導航</a></p>`;
 }
-function legend(){return `<p class="kv"><b>圖例</b>黑色方塊＝行程地點（選某一天會依順序編號）。小方塊：<span class="num">C</span> 便利商店、<span class="num">S</span> 超市、湯 錢湯／溫泉。地圖上彩色的細線是 JR、私鐵與地鐵路線，放大後會出現站名。${esc(poiState)}</p>`}
+function legend(){return `<p class="kv"><b>圖例</b>黑色方塊＝行程地點（選某一天會依順序編號）。小方塊：橘色 7＝7-Eleven、綠色 F＝全家、藍色 L＝Lawson、黃色 M＝Ministop、白色 C＝其他便利商店、S＝超市、湯＝錢湯／溫泉。地圖上彩色的細線是 JR、私鐵與地鐵路線，放大後會出現站名。${esc(poiState)}</p>`}
 sbody.addEventListener("click",e=>{
  const b=e.target.closest("[data-k]");if(b){select(b.dataset.k);return}
  if(e.target.closest("[data-back]")){sel=null;draw(false)}
@@ -761,30 +763,41 @@ const HOTELS=["candeo","hnd"],R={conv:700,mart:900,bath:2000};
 let pois=[],poiState="";
 const cat=t=>t.shop==="convenience"?"conv":t.shop==="supermarket"?"mart":"bath";
 const LBL={conv:"便利商店",mart:"超市",bath:"錢湯／溫泉"},SYM={conv:"C",mart:"S",bath:"湯"};
+const BRANDS=[
+ {k:"seven",n:"7-Eleven",re:/セブン|7-?eleven|seven.?eleven|7-11/i,sym:"7",bg:"#EE7623",fg:"#fff"},
+ {k:"family",n:"全家 FamilyMart",re:/ファミリーマート|ファミマ|familymart|family mart/i,sym:"F",bg:"#009A44",fg:"#fff"},
+ {k:"lawson",n:"Lawson",re:/ローソン|lawson/i,sym:"L",bg:"#0068B7",fg:"#fff"},
+ {k:"ministop",n:"Ministop",re:/ミニストップ|ministop/i,sym:"M",bg:"#FFD400",fg:"#111"},
+ {k:"newdays",n:"NewDays",re:/newdays|ニューデイズ/i,sym:"N",bg:"#111",fg:"#fff"}
+];
+const brandOf=t=>{const s=[t.brand,t["brand:en"],t["brand:ja"],t.name,t["name:en"]].filter(Boolean).join(" ");return (BRANDS.find(b=>b.re.test(s))||{}).k||""};
+const B=k=>BRANDS.find(b=>b.k===k);
+function badge(p,size=22){const b=p.c==="conv"&&p.b?B(p.b):null;
+ return b?`<div class="poi" style="width:${size}px;height:${size}px;background:${b.bg};color:${b.fg};border-color:#fff;box-shadow:0 0 0 1px ${b.bg}">${b.sym}</div>`:`<div class="poi" style="width:${size}px;height:${size}px">${SYM[p.c]}</div>`}
 function dist(a,b){const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.round(Math.hypot(x,y)*6371000)}
 const walk=m=>Math.max(1,Math.round(m/80));
 function nearPois(k){
  if(!HOTELS.includes(k))return"";
  if(!pois.length)return `<p class="kv"><b>飯店周邊</b>${esc(poiState||"載入中…")}</p>`;
  const here=T.PLACES[k].ll;
- return ["conv","mart","bath"].map(c=>{const l=pois.filter(p=>p.c===c).map(p=>({...p,d:dist(here,p.ll)})).filter(p=>p.d<=R[c]).sort((a,b)=>a.d-b.d).slice(0,5);
-  return `<p class="kv"><b>${LBL[c]}</b></p>${l.length?`<ul class="rows">${l.map(p=>`<li><a class="rowbtn tap" href="${gmap(p.ll)}" target="_blank" rel="noopener" style="text-decoration:none"><span class="num">${walk(p.d)} 分</span><span><b>${esc(p.n)}</b><small>步行約 ${walk(p.d)} 分${p.hours?"・"+esc(p.hours):""}</small></span>${ic("ext")}</a></li>`).join("")}</ul>`:`<p class="lead">附近沒有找到資料</p>`}`}).join("")
+ return ["conv","mart","bath"].map(c=>{const l=pois.filter(p=>p.c===c).map(p=>({...p,d:dist(here,p.ll)})).filter(p=>p.d<=R[c]).sort((a,b)=>a.d-b.d).slice(0,c==="conv"?8:5);
+  return `<p class="kv"><b>${LBL[c]}</b></p>${l.length?`<ul class="rows">${l.map(p=>`<li><a class="rowbtn tap" href="${gmap(p.ll)}" target="_blank" rel="noopener" style="text-decoration:none"><span style="display:flex;gap:8px;align-items:center"><span>${badge(p,26)}</span><span class="num">${walk(p.d)} 分</span></span><span><b>${esc(p.n)}</b><small>${p.b?esc(B(p.b).n)+"・":""}步行約 ${walk(p.d)} 分${p.hours?"・"+esc(p.hours):""}</small></span>${ic("ext")}</a></li>`).join("")}</ul>`:`<p class="lead">附近沒有找到資料</p>`}`}).join("")
  +(k==="candeo"?`<p class="kv"><b>館內</b>頂樓 Sky Spa 露天風呂和三溫暖，房客可以用。</p>`:"");
 }
 function drawPois(){if(!map)return;poiLayer.clearLayers();
  pois.forEach(p=>{const h=HOTELS.map(k=>({k,d:dist(T.PLACES[k].ll,p.ll)})).sort((a,b)=>a.d-b.d)[0];
-  L.marker(p.ll,{icon:L.divIcon({className:"",iconSize:[22,22],iconAnchor:[11,11],html:`<div class="poi">${SYM[p.c]}</div>`}),title:p.n,alt:p.n}).addTo(poiLayer)
-   .bindPopup(`<b>${esc(p.n)}</b><br>${LBL[p.c]}${p.hours?`<br>營業：${esc(p.hours)}`:""}<br>離 ${esc(T.PLACES[h.k].n)} 步行約 ${walk(h.d)} 分<br><a href="${gmap(p.ll)}" target="_blank" rel="noopener">Google 地圖</a>`)})}
+  L.marker(p.ll,{icon:L.divIcon({className:"",iconSize:[22,22],iconAnchor:[11,11],html:badge(p)}),title:p.n,alt:p.n}).addTo(poiLayer)
+   .bindPopup(`<b>${esc(p.n)}</b><br>${p.b?esc(B(p.b).n):LBL[p.c]}${p.hours?`<br>營業：${esc(p.hours)}`:""}<br>離 ${esc(T.PLACES[h.k].n)} 步行約 ${walk(h.d)} 分<br><a href="${gmap(p.ll)}" target="_blank" rel="noopener">Google 地圖</a>`)})}
 async function loadPois(){
  if(pois.length){drawPois();return}
- try{const c=JSON.parse(localStorage.getItem("trip.poi.v1")||"null");if(c&&Date.now()-c.ts<7*864e5){pois=c.pois;poiState=`周邊店家來自 OpenStreetMap（${pois.length} 家），可能不完整。`;drawPois();renderSheet();return}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem("trip.poi.v2")||"null");if(c&&Date.now()-c.ts<7*864e5){pois=c.pois;poiState=`周邊店家來自 OpenStreetMap（${pois.length} 家），可能不完整。`;drawPois();renderSheet();return}}catch(e){}
  const q=HOTELS.map(k=>{const [a,b]=T.PLACES[k].ll;return `nwr["shop"~"^(convenience|supermarket)$"](around:${R.mart},${a},${b});nwr["amenity"="public_bath"](around:${R.bath},${a},${b});nwr["leisure"~"^(spa|sauna)$"](around:${R.bath},${a},${b});`}).join("");
  const body="data="+encodeURIComponent(`[out:json][timeout:25];(${q});out center tags;`);
  for(const ep of["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
   try{const r=await fetch(ep,{method:"POST",body,headers:{"Content-Type":"application/x-www-form-urlencoded"}});if(!r.ok)continue;const j=await r.json();
-   pois=j.elements.map(e=>{const t=e.tags||{};return {c:cat(t),n:t["name:ja"]||t.name||t.brand||LBL[cat(t)],hours:t.opening_hours||"",ll:[e.lat??e.center?.lat,e.lon??e.center?.lon]}}).filter(p=>p.ll[0]);
+   pois=j.elements.map(e=>{const t=e.tags||{};return {c:cat(t),b:brandOf(t),n:t["name:ja"]||t.name||t.brand||LBL[cat(t)],hours:t.opening_hours||"",ll:[e.lat??e.center?.lat,e.lon??e.center?.lon]}}).filter(p=>p.ll[0]);
    poiState=`周邊店家來自 OpenStreetMap（${pois.length} 家），可能不完整。`;
-   try{localStorage.setItem("trip.poi.v1",JSON.stringify({ts:Date.now(),pois}))}catch(e){}
+   try{localStorage.setItem("trip.poi.v2",JSON.stringify({ts:Date.now(),pois}))}catch(e){}
    drawPois();renderSheet();return}catch(e){}
  }
  poiState="周邊店家暫時載入失敗，稍後重新整理再試。";renderSheet();
@@ -903,7 +916,7 @@ for(const k in P){
 }
 
 /* routes per day */
-const ORDER={1:["tpe","hnd"],2:["hnd","candeo","gotokuji","sangen","shibuya","candeo","hills"],3:["candeo","tokyoSt","sendaiSt","parco","sendaiSt","zuihoden","aoba","ichiban","sendaiSt","tokyoSt","candeo"],4:["candeo","ueno","nrt","tpe"]};
+const ORDER={1:["tpe","hnd"],2:["hnd","candeo","gotokuji","sangen","shibuya","candeo","dx","hills"],3:["candeo","tokyoSt","sendaiSt","parco","sendaiSt","zuihoden","aoba","ichiban","sendaiSt","tokyoSt","candeo"],4:["candeo","ueno","nrt","tpe"]};
 const routes={};
 for(const d in ORDER){
  const pts=[];const seq=ORDER[d];
