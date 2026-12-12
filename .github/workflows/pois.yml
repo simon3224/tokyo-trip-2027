@@ -1,0 +1,46 @@
+name: Update nearby shops
+
+# Fetches convenience stores, supermarkets and baths around the two hotels from OpenStreetMap
+# and saves them as pois.json, so the map can show them instantly instead of waiting for Overpass.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"   # every Monday 03:17 UTC
+  push:
+    paths:
+      - ".github/workflows/pois.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Query Overpass
+        run: |
+          set -u
+          area() { echo "nwr[\"shop\"~\"^(convenience|supermarket)\$\"](around:900,$1,$2);nwr[\"amenity\"=\"public_bath\"](around:2000,$1,$2);nwr[\"leisure\"~\"^(spa|sauna)\$\"](around:2000,$1,$2);"; }
+          # Candeo Hotels Tokyo Roppongi, Villa Fontaine Grand Haneda Airport (same coordinates as index.html)
+          Q="[out:json][timeout:90];($(area 35.66204 139.7326)$(area 35.5437 139.7659));out center tags;"
+          ok=0
+          for ep in https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter https://overpass.private.coffee/api/interpreter; do
+            if curl -sf --max-time 120 --data-urlencode "data=$Q" "$ep" -o new.json \
+               && python3 -c "import json,sys; d=json.load(open('new.json')); sys.exit(0 if len(d.get('elements',[]))>10 else 1)"; then
+              ok=1; break
+            fi
+            sleep 10
+          done
+          [ "$ok" = 1 ] || { echo "All Overpass servers failed"; exit 1; }
+          python3 -c "import json; d=json.load(open('new.json')); json.dump({'generated':d.get('osm3s',{}).get('timestamp_osm_base',''),'elements':d['elements']}, open('pois.json','w'), ensure_ascii=False, separators=(',',':'))"
+          rm new.json
+          python3 -c "import json; print(len(json.load(open('pois.json'))['elements']), 'places')"
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pois.json
+          git diff --cached --quiet || { git commit -m "Update nearby shops (OpenStreetMap)"; git push; }
