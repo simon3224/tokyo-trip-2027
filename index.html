@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>東京仙台冬日慢遊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e1330;--bg2:#161c44;--card:#1c2352;--line:#2c3570;--ink:#eef1ff;--mute:#a9b1dc;--red:#ff6b5a;--gold:#ffd166;--blue:#7aa8ff;--teal:#5ce1c6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:18px}
+header h1{font-size:clamp(28px,4.4vw,46px);font-weight:900}
+header p{margin:4px 0 0;color:var(--mute)}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.mates{color:var(--mute);font-size:14px}
+.status{font-size:13px;color:var(--mute)}
+.av{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none;vertical-align:middle}
+#signin{background:var(--gold);color:#1a1a2e}
+#signin .wrap{padding-block:10px;display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
+.btn.dark{background:#1a1a2e;color:#fff}
+.chip img{width:24px;height:24px;border-radius:50%}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>東京・仙台 冬日慢遊</h1>
+      <p>2027/1/7（四）晚 – 1/10（日）　3 人　悠閒為主</p>
+    </div>
+    <div class="who">
+      <span id="auth"></span>
+      <span class="mates" id="mates"></span>
+      <span class="status" id="syncStatus">檢查登入中…</span>
+    </div>
+  </div>
+</header>
+
+<style>
+#hero{position:relative;height:min(62vh,620px);min-height:380px;background:radial-gradient(120% 90% at 60% 30%,#243070 0%,#0e1330 70%)}
+#hero canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-140%);white-space:nowrap;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(14,19,48,.78);border:1px solid rgba(255,255,255,.18);pointer-events:auto;cursor:pointer}
+.lb.region{font-size:18px;font-weight:900;background:none;border:0;transform:translate(-50%,-50%);color:#fff;text-shadow:0 2px 12px #000;pointer-events:none}
+.lb.sel{background:var(--gold);color:#1a1a2e;border-color:var(--gold)}
+#dayBar{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+#dayBar button{border:1px solid rgba(255,255,255,.25);background:rgba(14,19,48,.75);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700}
+#dayBar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#pop{position:absolute;left:12px;right:12px;bottom:12px;max-width:440px;background:rgba(22,28,68,.94);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:none;backdrop-filter:blur(6px)}
+#pop h3{font-size:19px}
+#pop ul{margin:8px 0;padding-left:18px;color:var(--mute);font-size:15px}
+#pop .row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;background:var(--gold);color:#1a1a2e}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#hint{position:absolute;right:12px;top:12px;font-size:13px;color:var(--mute);background:rgba(14,19,48,.6);padding:4px 10px;border-radius:8px}
+#noGL{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mute)}
+</style>
+<div id="signin" hidden><div class="wrap"><span id="signinText">用 Google 帳號登入後，就能看大家的筆記、留言和勾待辦（只限旅伴的帳號）。</span><button class="btn dark" type="button" data-login>用 Google 登入</button></div></div>
+<section id="hero" aria-label="3D 行程地圖">
+  <div id="labels"></div>
+  <div id="dayBar" role="group" aria-label="選擇天數"></div>
+  <div id="hint">拖曳旋轉・滾輪縮放・點景點看細節</div>
+  <div id="pop" role="dialog" aria-live="polite"></div>
+  <div id="noGL">3D 地圖載入中…（若一直沒出現，下方行程與筆記功能仍可正常使用）</div>
+</section>
+
+<style>
+.alert{background:var(--red);color:#1b0c0a}
+.alert .wrap{padding-block:18px;display:grid;gap:6px}
+.alert h2{font-size:clamp(20px,3vw,26px);font-weight:900}
+.alert p{margin:0;max-width:75ch}
+</style>
+<section class="alert">
+  <div class="wrap">
+    <h2>最重要的一件事：MM860 是 1/8 凌晨 00:45 才落地</h2>
+    <p>Villa Fontaine Grand 羽田的訂房必須是「1/7 入住、1/8 退房」，否則落地時沒有房間。飯店可受理入住到凌晨 5:00，落地後步行約 2 分鐘就到。另外 1/9–1/11 是日本三連休（1/11 成人之日），新幹線指定席已開賣，請現在就訂。</p>
+  </div>
+</section>
+
+<style>
+.sec{padding-block:40px}
+.sec h2{font-size:clamp(26px,3.6vw,38px);font-weight:900;margin-bottom:6px}
+.sec>.wrap>p.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+#todo{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+#todo li{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+#todo input{width:24px;height:24px;margin-top:3px;accent-color:var(--teal);flex:none}
+#todo label{flex:1;cursor:pointer}
+#todo .pr{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px}
+.p1{background:var(--red);color:#1b0c0a}.p2{background:var(--gold);color:#1a1a2e}.p3{background:var(--line);color:var(--ink)}
+#todo small{display:block;color:var(--mute)}
+#todo li.done label{opacity:.55}
+#todo li.done b{text-decoration:line-through}
+</style>
+<section class="sec" id="prep">
+  <div class="wrap">
+    <h2>出發前待辦（大家共用勾選）</h2>
+    <p class="lead">依急迫度排序。誰勾的會顯示在下面。</p>
+    <ul id="todo"></ul>
+  </div>
+</section>
+
+<style>
+#plan{background:var(--bg2);border-block:1px solid var(--line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px}
+.tabs button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px;min-height:44px;text-align:left}
+.tabs button[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.tabs b{display:block;font-size:17px}
+.tabs span{font-size:13px;opacity:.8}
+.dayhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:10px}
+.dayhead h3{font-size:24px;font-weight:900}
+.dayhead p{margin:0;color:var(--mute)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl:before{content:"";position:absolute;left:62px;top:6px;bottom:6px;width:3px;background:var(--dc,var(--gold));opacity:.5;border-radius:3px}
+.it{display:grid;grid-template-columns:56px 20px minmax(0,1fr);gap:0 10px;padding:10px 0}
+.it time{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;padding-top:1px}
+.dot{width:13px;height:13px;border-radius:50%;background:var(--dc,var(--gold));margin:6px 0 0 -1px;box-shadow:0 0 0 4px var(--bg2)}
+.it h4{margin:0;font-size:17px}
+.it p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.it .tip{color:var(--ink);background:rgba(255,209,102,.12);border-left:3px solid var(--gold);padding:4px 10px;margin-top:6px;border-radius:0 6px 6px 0;font-size:14px}
+.it .acts{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.mini{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;min-height:40px;font-size:14px}
+.mini.has{border-color:var(--teal);color:var(--teal)}
+.it.sel{background:rgba(255,209,102,.08);border-radius:10px}
+</style>
+<section class="sec" id="plan">
+  <div class="wrap">
+    <h2>每日行程</h2>
+    <p class="lead">時間都是建議值，留了不少空檔。每一站都可以按「筆記」留言，或「在地圖上看」。</p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="dayView"></div>
+  </div>
+</section>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.opt{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.opt h3{font-size:19px;margin-bottom:6px}
+.opt p{margin:0;color:var(--mute);font-size:15px}
+.opt .tag{display:inline-block;font-size:12px;font-weight:700;background:var(--teal);color:#08201b;border-radius:6px;padding:1px 8px;margin-bottom:6px}
+.bars{display:grid;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--blue)}
+.bar span:last-child{text-align:right;color:var(--mute)}
+</style>
+<section class="sec" id="options">
+  <div class="wrap">
+    <h2>需要決定的事</h2>
+    <p class="lead">這幾個選項會影響當天流程，大家可以在下方討論區投意見。</p>
+    <div class="grid2" id="optGrid"></div>
+    <h3 style="margin:28px 0 4px;font-size:20px">最後一天：還剩多少時間逛？</h3>
+    <p style="color:var(--mute);margin:0 0 6px">BR197 14:00 從成田 T1 起飛，你們抓 12:00 前到機場。</p>
+    <div class="bars" id="lastDay"></div>
+  </div>
+</section>
+
+<style>
+#board{background:var(--bg2);border-top:1px solid var(--line)}
+.compose{display:grid;gap:8px;margin:10px 0 18px}
+.compose textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:12px;font-size:16px;resize:vertical}
+.compose .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.notes{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.note{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.note header{all:unset;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.note header b{color:var(--ink);font-size:15px}
+.note p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.note .at{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.note button{margin-left:auto;border:0;background:none;color:var(--mute);font-size:13px;min-height:32px}
+.empty{color:var(--mute)}
+</style>
+<section class="sec" id="board">
+  <div class="wrap">
+    <h2>討論區</h2>
+    <p class="lead">一般性的討論放這裡；跟某個景點有關的，建議到該站按「筆記」。下面也會列出所有景點筆記。</p>
+    <form class="compose" id="boardForm">
+      <textarea id="boardText" placeholder="想說什麼？例如：生日晚餐我投鐵板燒！" aria-label="討論內容"></textarea>
+      <div class="row"><button class="btn" type="submit">送出</button><span class="status" id="boardMsg"></span></div>
+    </form>
+    <ul class="notes" id="boardList"></ul>
+  </div>
+</section>
+
+<style>
+#drawer{position:fixed;inset:0;display:none;z-index:20}
+#drawer .shade{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+#drawer .panel{position:absolute;right:0;top:0;bottom:0;width:min(460px,100%);background:var(--bg);border-left:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+#drawer h3{font-size:21px}
+#drawer .sub{color:var(--mute);font-size:14px;margin:0}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-size:20px}
+#modal{position:fixed;inset:0;display:none;place-items:center;z-index:30;background:rgba(5,8,25,.75);padding:16px}
+#modal form{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(420px,100%);display:grid;gap:12px}
+#modal h3{font-size:22px}
+#modal p{margin:0;color:var(--mute);font-size:15px}
+#modal input{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:12px;font-size:16px}
+footer{padding-block:30px;color:var(--mute);font-size:14px}
+footer a{color:var(--blue)}
+footer ul{padding-left:18px;margin:6px 0}
+</style>
+<div id="drawer" aria-hidden="true">
+  <div class="shade" data-close></div>
+  <div class="panel" role="dialog" aria-label="景點筆記">
+    <button class="x" type="button" data-close aria-label="關閉">×</button>
+    <h3 id="dTitle"></h3>
+    <p class="sub" id="dSub"></p>
+    <form class="compose" id="noteForm">
+      <textarea id="noteText" placeholder="寫下筆記、想買的東西、疑問…" aria-label="筆記內容"></textarea>
+      <div class="row"><button class="btn" type="submit">新增筆記</button><span class="status" id="noteMsg"></span></div>
+    </form>
+    <ul class="notes" id="noteList"></ul>
+  </div>
+</div>
+
+
+<footer>
+  <div class="wrap">
+    <b>資料來源</b>（時間與營業時間以官方最新公告為準）
+    <ul>
+      <li><a href="https://timetables.jreast.co.jp/2612/timetable/tt1039/1039021.html">JR 東日本 東京站東北新幹線時刻表</a>、<a href="https://www.pokemon.co.jp/shop/en/pokecen/tohoku">Pokémon Center TOHOKU</a>、<a href="https://www.tokyu.co.jp/railway/coin-locker/index.html">東急置物櫃設置站</a></li>
+      <li><a href="https://www.gltjp.com/zh-hant/directory/item/13660/">豪德寺（官方確認資訊）</a>、<a href="https://www.gltjp.com/ja/directory/item/17230/">るーぷる仙台</a>、<a href="https://www.keisei.co.jp/keisei/tetudou/skyliner/jp/skyliner/">京成 Skyliner</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+{
+/* ---------- data ---------- */
+const DAYS=[
+ {d:1,date:"1/7（四）",title:"出發・抵達羽田",c:"#7aa8ff",sum:"晚班機，落地直接睡"},
+ {d:2,date:"1/8（五）",title:"豪德寺・澀谷・生日晚餐",c:"#ff6b5a",sum:"招福貓＋寶可夢＋慶生"},
+ {d:3,date:"1/9（六）",title:"仙台一日遊",c:"#ffd166",sum:"隼號、牛舌、伊達政宗"},
+ {d:4,date:"1/10（日）",title:"上野散步・成田返台",c:"#5ce1c6",sum:"晨湯後慢慢去機場"}
+];
+const PLACES={
+ tpe:{n:"桃園機場 T1",ll:[25.0777,121.2328],r:"tpe"},
+ hnd:{n:"羽田 T3／Villa Fontaine",ll:[35.5446,139.7681],r:"tyo"},
+ candeo:{n:"Candeo Hotels 六本木",ll:[35.6622,139.7303],r:"tyo"},
+ gotokuji:{n:"豪德寺",ll:[35.6487,139.6474],r:"tyo"},
+ sangen:{n:"三軒茶屋站",ll:[35.6436,139.6706],r:"tyo"},
+ shibuya:{n:"澀谷 PARCO",ll:[35.6620,139.6987],r:"tyo"},
+ hills:{n:"六本木夜景",ll:[35.6604,139.7292],r:"tyo"},
+ tokyoSt:{n:"東京站",ll:[35.6812,139.7671],r:"tyo"},
+ dx:{n:"日本橋高島屋",ll:[35.6809,139.7741],r:"tyo"},
+ sendaiSt:{n:"仙台站",ll:[38.2601,140.8822],r:"sdj"},
+ zuihoden:{n:"瑞鳳殿",ll:[38.2509,140.8782],r:"sdj"},
+ aoba:{n:"仙台城跡",ll:[38.2527,140.8563],r:"sdj"},
+ parco:{n:"仙台 PARCO",ll:[38.2614,140.8798],r:"sdj"},
+ ichiban:{n:"一番町商店街",ll:[38.2604,140.8713],r:"sdj"},
+ ueno:{n:"上野",ll:[35.7116,139.7737],r:"tyo"},
+ nrt:{n:"成田機場 T1",ll:[35.7647,140.3864],r:"tyo"}
+};
+const ITEMS=[
+ {id:"d1a",d:1,t:"17:55",p:"tpe",h:"桃園 T1 報到",s:"Peach 在第一航廈。三人行李若需托運，請在 Peach 官網先加購（現場加購較貴）。",tip:"Visit Japan Web 先填好，入境 QR 截圖存手機。"},
+ {id:"d1b",d:1,t:"20:25",p:"tpe",h:"MM860 起飛",s:"樂桃 桃園 → 羽田 T3，飛行約 3 小時 20 分。機上沒有餐飲免費提供，可先在機場吃晚餐。"},
+ {id:"d1c",d:1,t:"00:45",p:"hnd",h:"抵達羽田 T3（已是 1/8）",s:"深夜入境通常較快。出關後依指標步行約 2 分鐘到 Villa Fontaine Grand 羽田空港，入住可到凌晨 5:00。",tip:"訂房日期務必是 1/7 入住！"},
+ {id:"d2a",d:2,t:"08:30",p:"hnd",h:"睡飽、早餐",s:"不用早起。飯店有含溫泉入浴券的方案，可以早上泡個湯再出門。退房時間 11:00。"},
+ {id:"d2b",d:2,t:"09:30",p:"hnd",h:"退房，叫大型計程車",s:"3 人＋3 件大行李，一般計程車後車廂可能放不下，用 GO／Uber 叫大型車或在乘車處排大型車。",tip:"行李方案見下方「需要決定的事」，推薦先把行李放到六本木飯店。"},
+ {id:"d2c",d:2,t:"10:05",p:"candeo",h:"Candeo 六本木寄放行李（方案 A）",s:"Check-in 前請櫃台保管行李，輕裝出門。羽田→港區沒有計程車定額運賃，跳錶計費。"},
+ {id:"d2d",d:2,t:"10:45",p:"gotokuji",h:"豪德寺參拜＋買招福貓",s:"先到寺務所買招福貓（受理約 8:00–15:00，有資料寫 12:00–13:00 午休，所以中午前買最保險），再慢慢逛招福殿、三重塔上的貓雕刻、井伊家墓所。參拜免費。",tip:"豪德寺的貓舉右手，是「招福貓」。"},
+ {id:"d2e",d:2,t:"12:00",p:"sangen",h:"世田谷線到三軒茶屋",s:"從宮之坂站搭兩節車廂的路面電車，運氣好會遇到招き猫塗裝列車。三軒茶屋轉田園都市線一站到澀谷。"},
+ {id:"d2f",d:2,t:"12:40",p:"shibuya",h:"澀谷午餐",s:"澀谷 PARCO 或周邊吃午餐，不趕時間。"},
+ {id:"d2g",d:2,t:"13:45",p:"shibuya",h:"Pokémon Center SHIBUYA 買徽章",s:"澀谷 PARCO 6F，10:00–21:00。同層還有 Nintendo TOKYO。",tip:"各店限定款不同，想要的款式先列在這一站的筆記裡。"},
+ {id:"d2h",d:2,t:"15:15",p:"candeo",h:"Check-in、休息、頂樓 Sky Spa",s:"Check-in 15:00 起。頂樓露天風呂泡一下，換衣服準備晚餐。"},
+ {id:"d2i",d:2,t:"18:30",p:"hills",h:"生日大餐 🎂",s:"週五晚、3 人，請盡早訂位並註明生日、要訊息盤。候選見下方「需要決定的事」。"},
+ {id:"d2j",d:2,t:"20:30",p:"hills",h:"夜景散步",s:"六本木之丘一帶或往東京鐵塔方向走走，回飯店泡湯。"},
+ {id:"d3a",d:3,t:"05:50",p:"candeo",h:"出發去東京站",s:"清晨搭計程車約 15 分鐘最省力。前一晚把隨身包整理好，大行李留在飯店房間（連住兩晚）。"},
+ {id:"d3b",d:3,t:"06:10",p:"tokyoSt",h:"東京站買早餐便當",s:"在站內挑個便當帶上車吃。"},
+ {id:"d3c",d:3,t:"06:32",p:"tokyoSt",h:"はやぶさ（隼號）→ 仙台",s:"6:32 這班每天都開（6:00 那班只在特定日運行）。全車指定席，東京→仙台約 1 小時 30 分，約 8:00 到。普通車指定席單程約 ¥11,410。",tip:"1/9 是三連休第一天，去回程都現在訂。"},
+ {id:"d3d",d:3,t:"09:00",p:"sendaiSt",h:"搭るーぷる仙台（觀光循環巴士）",s:"西口巴士總站 16 號乘車處，首班 9:00，週末約 15 分一班。單次 ¥260，一日券 ¥630，坐 3 次以上就划算。"},
+ {id:"d3e",d:3,t:"09:20",p:"zuihoden",h:"瑞鳳殿",s:"伊達政宗的靈廟，華麗的桃山風格建築。坡道與階梯多，冬天注意地面結冰。"},
+ {id:"d3f",d:3,t:"10:20",p:"aoba",h:"仙台城跡（青葉城）",s:"伊達政宗騎馬像與俯瞰仙台市景，拍照點。之後搭巴士回仙台站。"},
+ {id:"d3g",d:3,t:"11:15",p:"sendaiSt",h:"牛舌午餐",s:"仙台站 3F「牛たん通り」聚集多家名店（如 利久 10:00–21:30）。週六中午排隊多，11:00–11:30 前到最好。"},
+ {id:"d3h",d:3,t:"12:45",p:"parco",h:"Pokémon Center TOHOKU 買徽章",s:"仙台 PARCO1 3F，10:00–20:00，仙台站西口步行約 3 分。"},
+ {id:"d3i",d:3,t:"13:45",p:"ichiban",h:"一番町・クリスロード商店街散步",s:"有屋頂的商店街，冷天也好逛。喝杯毛豆奶昔（ずんだシェイク）、找咖啡店坐坐。",tip:"體力好可改去松島（JR 仙石線約 40 分），但會比較趕。"},
+ {id:"d3j",d:3,t:"16:30",p:"sendaiSt",h:"買伴手禮、搭隼號回東京",s:"東北新幹線傍晚班次很多，訂 17:00 前後出發即可，約 18:30 回到東京。"},
+ {id:"d3k",d:3,t:"19:00",p:"dx",h:"（可選）Pokémon Center TOKYO DX＋晚餐",s:"日本橋高島屋 5F，營業到 21:00，離東京站步行約 10 分。澀谷沒買到的可以補。晚餐在東京站一番街（拉麵街）或日本橋吃。"},
+ {id:"d3l",d:3,t:"21:30",p:"candeo",h:"回飯店泡湯",s:"早起的一天，早點休息。"},
+ {id:"d4a",d:4,t:"07:30",p:"candeo",h:"晨湯＋早餐",s:"頂樓 Sky Spa 泡晨湯，早餐 7:00–10:30。"},
+ {id:"d4b",d:4,t:"09:30",p:"candeo",h:"退房 → 上野",s:"日比谷線六本木站直達上野約 25 分；行李多也可搭計程車。"},
+ {id:"d4c",d:4,t:"10:00",p:"ueno",h:"上野公園・不忍池散步",s:"行李寄京成上野站置物櫃或拿在身上，上野公園、不忍池散步，或阿美橫町吃點小東西。約 50–60 分鐘。"},
+ {id:"d4d",d:4,t:"10:50",p:"ueno",h:"Skyliner → 成田",s:"京成上野 → 成田機場站（T1）約 45 分，約 ¥2,500。週日時刻請查假日時刻表，選 10:40–11:00 左右的班次。"},
+ {id:"d4e",d:4,t:"11:40",p:"nrt",h:"抵達成田 T1 南翼",s:"長榮在第一航廈。辦理登機、退稅確認、逛免稅店。"},
+ {id:"d4f",d:4,t:"14:00",p:"nrt",h:"BR197 起飛 → 桃園 17:05",s:"旅程結束！"}
+];
+const TODO=[
+ {id:"hotel17",p:1,h:"確認羽田飯店訂房是 1/7 入住",s:"MM860 1/8 00:45 落地，訂成 1/8 會沒有房間。"},
+ {id:"shinkansen",p:1,h:"訂 1/9 はやぶさ 去回程指定席",s:"三連休第一天，JR 東日本官網或 Klook 等平台都可訂。"},
+ {id:"dinner",p:1,h:"訂 1/8 生日晚餐（3 位）",s:"週五晚，註明生日、要訊息盤。"},
+ {id:"luggage",p:2,h:"決定 1/8 行李方案，email 飯店確認可先寄放",s:"方案 A 先放 Candeo；方案 B 三軒茶屋站置物櫃。"},
+ {id:"taxi",p:2,h:"手機裝 GO 或 Uber，綁好信用卡",s:"叫大型車：3 人＋3 件大行李。"},
+ {id:"peach",p:2,h:"Peach 托運行李加購",s:"樂桃票價不含托運，網路預購最便宜。"},
+ {id:"vjw",p:3,h:"Visit Japan Web 填寫",s:"入境與海關 QR 碼。"},
+ {id:"suica",p:3,h:"手機 Suica／PASMO＋日本 eSIM",s:"搭電車、買東西都方便。"},
+ {id:"warm",p:3,h:"仙台保暖裝備",s:"比東京冷，可能結冰：防滑鞋、手套、暖暖包。"},
+ {id:"skyliner",p:3,h:"預購 1/10 Skyliner",s:"週日返程旅客多，選好班次。"},
+ {id:"badges",p:3,h:"列出想買的寶可夢徽章",s:"在澀谷、仙台站點筆記各自記下來。"}
+];
+const OPTS=[
+ {tag:"推薦",h:"行李方案 A：先放 Candeo 六本木",s:"羽田搭大型計程車到 Candeo 寄放行李（約 30 分），輕裝去豪德寺，下午回來 check-in。不用找置物櫃，最輕鬆。"},
+ {tag:"原計畫修正",h:"行李方案 B：三軒茶屋站置物櫃",s:"東急官方資料顯示世田谷線只有三軒茶屋站有置物櫃，宮之坂站沒有。計程車到三軒茶屋鎖行李，搭世田谷線去豪德寺，回程取行李再坐計程車到六本木（約 20 分）。大尺寸櫃位少，先到先用。"},
+ {tag:"晚餐候選",h:"Azure 45（麗思卡爾頓 45F）",s:"高樓法式，看得到東京鐵塔，晚餐套餐甜點可附生日盤。最有儀式感，預算最高。"},
+ {tag:"晚餐候選",h:"鐵板燒 grow 六本木",s:"六本木站步行 3 分，有包廂，不收包廂費與服務費，生日訊息盤免費。"},
+ {tag:"晚餐候選",h:"芝桜（Prince Park Tower）",s:"日本料理懷石，東京鐵塔景觀半包廂，2–4 人可訂。離六本木稍遠，計程車約 10 分。"},
+ {tag:"晚餐候選",h:"天空燒肉 星遊山（汐留 41F）",s:"高樓夜景燒肉，有「肉做的生日蛋糕」紀念盤，適合愛吃肉的壽星。"}
+];
+const LAST=[
+ {h:"晨湯＋早餐",m:120,s:"7:30–9:30"},
+ {h:"移動到上野",m:30,s:"9:30–10:00"},
+ {h:"上野自由逛",m:50,s:"10:00–10:50"},
+ {h:"Skyliner",m:50,s:"10:50–11:40"}
+];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=ts=>{if(!ts)return"";const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+const safeImg=u=>typeof u==="string"&&u.startsWith("https://")?`<img class="av" alt="" src="${esc(u)}" referrerpolicy="no-referrer">`:"";
+const itemById=id=>ITEMS.find(i=>i.id===id);
+let me=null;               /* {uid,name,photo} when signed in */
+let api=null;              /* set by the Firebase module */
+let notes=[],checks={},members={};
+let curDay=2,openSpot=null;
+const status=t=>{$("#syncStatus").textContent=t};
+
+/* ---------- auth UI ---------- */
+function renderAuth(){
+ const el=$("#auth");
+ if(me){el.innerHTML=`<span class="chip">${safeImg(me.photo)}<b>${esc(me.name)}</b></span> <button class="chip" type="button" data-logout>登出</button>`}
+ else el.innerHTML=`<button class="chip" type="button" data-login><b>用 Google 登入</b></button>`;
+ $("#signin").hidden=!!me;
+}
+document.addEventListener("click",e=>{
+ if(e.target.closest("[data-login]")){api?api.signIn().catch(err=>status("登入失敗："+(err.code||err.message))):status("登入功能載入中，請稍候再試")}
+ if(e.target.closest("[data-logout]")&&api)api.signOut();
+});
+function renderMates(){const ns=Object.values(members).map(m=>m.name).filter(Boolean);$("#mates").textContent=ns.length?"旅伴："+[...new Set(ns)].join("、"):""}
+
+/* ---------- todo ---------- */
+function renderTodo(){
+ $("#todo").innerHTML=TODO.map(t=>{const c=checks[t.id];const done=c&&c.done;
+  return `<li class="${done?"done":""}"><input type="checkbox" id="t-${t.id}" data-t="${t.id}" ${done?"checked":""} ${me?"":"disabled"}><label for="t-${t.id}"><span class="pr p${t.p}">${["","急","要","備"][t.p]}</span><b>${esc(t.h)}</b><small>${esc(t.s)}</small>${done?`<small>✓ ${esc(c.by||"")} ${fmt(c.ts)}</small>`:""}</label></li>`}).join("");
+}
+$("#todo").addEventListener("change",e=>{const id=e.target.dataset.t;if(!id||!me||!api)return;
+ const v={done:e.target.checked,by:me.name,uid:me.uid,ts:Date.now()};checks[id]=v;renderTodo();
+ api.saveCheck(id,v).catch(()=>status("勾選沒有存到，請確認帳號在旅伴名單內"))});
+
+/* ---------- plan ---------- */
+const noteCount=id=>notes.filter(n=>n.spot===id).length;
+function renderTabs(){$("#tabs").innerHTML=DAYS.map(d=>`<button role="tab" aria-selected="${d.d===curDay}" data-d="${d.d}" style="--dc:${d.c}"><b>Day ${d.d}・${d.date}</b><span>${d.sum}</span></button>`).join("")}
+function renderDay(){
+ const d=DAYS.find(x=>x.d===curDay);const list=ITEMS.filter(i=>i.d===curDay);
+ $("#dayView").innerHTML=`<div class="dayhead" style="--dc:${d.c}"><h3>Day ${d.d}　${d.title}</h3><p>${d.date}</p></div>
+ <ol class="tl" style="--dc:${d.c}">${list.map(i=>{const n=noteCount(i.id);return `<li class="it${openSpot===i.id?" sel":""}" id="it-${i.id}"><time>${i.t}</time><span class="dot"></span><div><h4>${esc(i.h)}</h4><p>${esc(i.s)}</p>${i.tip?`<p class="tip">${esc(i.tip)}</p>`:""}<div class="acts"><button class="mini${n?" has":""}" data-note="${i.id}">筆記${n?`（${n}）`:""}</button><button class="mini" data-map="${i.id}">在地圖上看</button></div></div></li>`}).join("")}</ol>`;
+}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b)setDay(+b.dataset.d,true)});
+$("#dayView").addEventListener("click",e=>{
+ const n=e.target.closest("[data-note]");if(n){openDrawer(n.dataset.note);return}
+ const m=e.target.closest("[data-map]");if(m){window.TRIP.emit("place",itemById(m.dataset.map).p);$("#hero").scrollIntoView({behavior:"smooth"})}
+});
+function setDay(d,fromTab){curDay=d;renderTabs();renderDay();if(fromTab)window.TRIP.emit("day",d)}
+
+/* ---------- options ---------- */
+$("#optGrid").innerHTML=OPTS.map(o=>`<div class="opt"><span class="tag">${o.tag}</span><h3>${o.h}</h3><p>${o.s}</p></div>`).join("");
+const mx=Math.max(...LAST.map(l=>l.m));
+$("#lastDay").innerHTML=LAST.map(l=>`<div class="bar"><span>${l.h}</span><i style="width:${l.m/mx*100}%"></i><span>${l.s}</span></div>`).join("")+`<p style="color:var(--mute);font-size:14px;margin:4px 0 0">結論：退房後大約有 1 小時可在上野逛；若想在六本木多待，10:15 前出發也還來得及。</p>`;
+
+/* ---------- notes ---------- */
+function noteHTML(n,showSpot){
+ const it=itemById(n.spot);const mine=me&&n.uid===me.uid;
+ return `<li class="note"><header>${safeImg(n.photo)}<b>${esc(n.name||"旅伴")}</b><span>${fmt(n.ts)}</span>${showSpot&&it?`<span class="at">Day ${it.d}・${esc(it.h)}</span>`:""}${mine?`<button data-del="${esc(n.id)}">刪除</button>`:""}</header><p>${esc(n.text)}</p></li>`;
+}
+const lockedMsg=`<li class="empty">登入後才看得到大家的筆記。</li>`;
+function renderBoard(){
+ if(!me){$("#boardList").innerHTML=lockedMsg;return}
+ const list=[...notes].sort((a,b)=>b.ts-a.ts);
+ $("#boardList").innerHTML=list.length?list.map(n=>noteHTML(n,true)).join(""):`<li class="empty">還沒有人留言，當第一個吧！</li>`;
+}
+function renderDrawer(){
+ if(!openSpot)return;
+ if(!me){$("#noteList").innerHTML=lockedMsg;return}
+ const list=notes.filter(n=>n.spot===openSpot).sort((a,b)=>a.ts-b.ts);
+ $("#noteList").innerHTML=list.length?list.map(n=>noteHTML(n,false)).join(""):`<li class="empty">這一站還沒有筆記。</li>`;
+}
+function openDrawer(id){
+ const it=itemById(id);openSpot=id;
+ $("#dTitle").textContent=it.h;$("#dSub").textContent=`Day ${it.d}・${it.t}・${PLACES[it.p].n}`;
+ $("#drawer").style.display="block";$("#drawer").setAttribute("aria-hidden","false");renderDrawer();renderDay();
+ setTimeout(()=>$("#noteText").focus(),50);
+}
+function closeDrawer(){$("#drawer").style.display="none";$("#drawer").setAttribute("aria-hidden","true");openSpot=null;renderDay()}
+$("#drawer").addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeDrawer()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openSpot)closeDrawer()});
+function delHandler(e){const b=e.target.closest("[data-del]");if(b&&api)api.deleteNote(b.dataset.del).catch(()=>status("刪除失敗"))}
+$("#noteList").addEventListener("click",delHandler);$("#boardList").addEventListener("click",delHandler);
+async function post(spot,ta,msgEl){
+ const text=ta.value.trim();if(!text)return;
+ if(!me||!api){msgEl.textContent="請先用 Google 登入";return}
+ const n={id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),spot,text:text.slice(0,2000),name:me.name,photo:me.photo||"",uid:me.uid,ts:Date.now()};
+ msgEl.textContent="送出中…";
+ try{await api.saveNote(n);ta.value="";msgEl.textContent="已送出"}catch(err){msgEl.textContent="送出失敗：你的帳號可能不在旅伴名單內"}
+}
+$("#noteForm").addEventListener("submit",e=>{e.preventDefault();post(openSpot,$("#noteText"),$("#noteMsg"))});
+$("#boardForm").addEventListener("submit",e=>{e.preventDefault();post("general",$("#boardText"),$("#boardMsg"))});
+function refreshAll(){renderAuth();renderBoard();renderDrawer();renderDay();renderTodo();renderMates()}
+
+/* ---------- bridge: Firebase module calls these ---------- */
+window.APP={
+ setApi(a){api=a},
+ setUser(u){me=u;if(!u){notes=[];checks={};members={};status("尚未登入")}refreshAll()},
+ setNotes(a){notes=a;renderBoard();renderDrawer();renderDay()},
+ setChecks(o){checks=o;renderTodo()},
+ setMembers(o){members=o;renderMates()},
+ status,
+ denied(){status("這個 Google 帳號不在旅伴名單內，請換帳號或請 Simon 把你加進去");$("#signinText").textContent="這個帳號沒有權限。請登出後改用旅伴名單內的 Google 帳號。";$("#signin").hidden=false}
+};
+/* ---------- bridge: 3D map ---------- */
+const handlers={};
+window.TRIP={DAYS,PLACES,ITEMS,
+ on(k,f){(handlers[k]=handlers[k]||[]).push(f)},
+ emit(k,v){(handlers[k]||[]).forEach(f=>f(v))},
+ openNotes:openDrawer,showDay(d){setDay(d,false)},noteCount
+};
+refreshAll();
+}
+</script>
+
+<script type="module">
+/* ====== Firebase 設定：從 Firebase 主控台「專案設定 → 你的應用程式」複製貼上 ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyC0MORmLhQuy2_NLa3RXuX_v9IUx8wPPMA",
+  authDomain: "tokyobrithtrip.firebaseapp.com",
+  projectId: "tokyobrithtrip",
+  storageBucket: "tokyobrithtrip.firebasestorage.app",
+  messagingSenderId: "484383483438",
+  appId: "1:484383483438:web:e81eb6670f13decef921bf"
+};
+/* ================================================================================== */
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+{
+const APP=window.APP;
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);auth.languageCode="zh-TW";
+const fs=getFirestore(app);
+const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
+let unsubs=[];
+const stop=()=>{unsubs.forEach(f=>f());unsubs=[]};
+const onErr=e=>{if(e&&e.code==="permission-denied")APP.denied();else APP.status("同步錯誤："+(e&&e.code||e))};
+APP.setApi({
+ async signIn(){try{await signInWithPopup(auth,provider)}catch(e){
+  if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/cancelled-popup-request"].includes(e.code))return signInWithRedirect(auth,provider);
+  if(e.code==="auth/popup-closed-by-user")return;throw e}},
+ signOut:()=>signOut(auth),
+ saveNote:n=>setDoc(doc(fs,"notes",n.id),n),
+ deleteNote:id=>deleteDoc(doc(fs,"notes",id)),
+ saveCheck:(id,v)=>setDoc(doc(fs,"checks",id),v)
+});
+onAuthStateChanged(auth,u=>{
+ stop();
+ if(!u){APP.setUser(null);return}
+ const me={uid:u.uid,name:u.displayName||u.email||"旅伴",photo:u.photoURL||""};
+ APP.setUser(me);APP.status("同步中…");
+ unsubs.push(onSnapshot(collection(fs,"notes"),s=>{APP.setNotes(s.docs.map(d=>({...d.data(),id:d.id})));APP.status("已同步・旅伴都看得到")},onErr));
+ unsubs.push(onSnapshot(collection(fs,"checks"),s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());APP.setChecks(o)},onErr));
+ unsubs.push(onSnapshot(collection(fs,"members"),s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());APP.setMembers(o)},onErr));
+ setDoc(doc(fs,"members",u.uid),{name:me.name,photo:me.photo,ts:Date.now()}).catch(onErr);
+});
+}
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+{
+const T=window.TRIP;const hero=document.getElementById("hero");const labelsEl=document.getElementById("labels");const pop=document.getElementById("pop");
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){document.getElementById("noGL").style.display="grid";document.getElementById("noGL").textContent="這台裝置無法顯示 3D 地圖，下方行程與筆記照常可用。";throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));hero.prepend(renderer.domElement);document.getElementById("noGL").style.display="none";
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0e1330,180,520);
+const cam=new THREE.PerspectiveCamera(45,1,0.1,2000);
+const ctr=new OrbitControls(cam,renderer.domElement);ctr.enableDamping=true;ctr.maxPolarAngle=Math.PI*0.47;ctr.minDistance=6;ctr.maxDistance=520;
+
+/* projection: regions keep local detail, distances between regions compressed */
+const ANCH={tyo:{ll:[35.68,139.74],p:[0,0],k:110},sdj:{ll:[38.258,140.873],p:[52,-118],k:600},tpe:{ll:[25.0777,121.2328],p:[-175,98],k:110}};
+const pos=(ll,r)=>{const a=ANCH[r];return new THREE.Vector3(a.p[0]+(ll[1]-a.ll[1])*a.k*Math.cos(ll[0]*Math.PI/180),0,a.p[1]-(ll[0]-a.ll[0])*a.k)};
+const P={};for(const k in T.PLACES){const pl=T.PLACES[k];P[k]=pos(pl.ll,pl.r)}
+
+/* lights & ground */
+scene.add(new THREE.AmbientLight(0x8090ff,0.7));const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(60,120,40);scene.add(dl);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(600,96),new THREE.MeshStandardMaterial({color:0x121a45,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.05;scene.add(ground);
+const grid=new THREE.GridHelper(1000,100,0x2c3570,0x1d2558);grid.material.transparent=true;grid.material.opacity=0.45;scene.add(grid);
+/* stars / snow */
+{const g=new THREE.BufferGeometry();const n=1600;const a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*900;a[i*3+1]=Math.random()*260+4;a[i*3+2]=(Math.random()-.5)*900}g.setAttribute("position",new THREE.BufferAttribute(a,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe6ff,size:1.1,transparent:true,opacity:.6})))}
+/* region discs */
+const REG=[["tyo","東京",34,0x3a4bb0],["sdj","仙台",18,0x6b5a20],["tpe","台北",16,0x2a6b60]];
+const regionLabels=[];
+for(const [r,name,rad,col] of REG){const m=new THREE.Mesh(new THREE.CircleGeometry(rad,64),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.28}));m.rotation.x=-Math.PI/2;const a=ANCH[r].p;m.position.set(a[0]+(r==="tyo"?6:0),0.01,a[1]+(r==="tyo"?4:0));scene.add(m);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(rad-0.4,rad,96),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.2,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.copy(m.position);ring.position.y=0.02;scene.add(ring);
+ const el=document.createElement("div");el.className="lb region";el.textContent=name;labelsEl.appendChild(el);regionLabels.push({el,p:new THREE.Vector3(m.position.x,0,m.position.z+rad*0.75)})}
+
+/* markers */
+const dayOfPlace={};T.ITEMS.forEach(i=>{(dayOfPlace[i.p]=dayOfPlace[i.p]||new Set()).add(i.d)});
+const dayColor=d=>new THREE.Color(T.DAYS.find(x=>x.d===d).c);
+const markers=[];const pick=[];
+for(const k in P){
+ const days=[...dayOfPlace[k]];const c=dayColor(days[0]);
+ const g=new THREE.Group();g.position.copy(P[k]);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.4,8),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.7}));stem.position.y=1.2;
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.55,20,16),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.9}));head.position.y=2.6;
+ const halo=new THREE.Mesh(new THREE.RingGeometry(.6,1.1,32),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.5,side:THREE.DoubleSide}));halo.rotation.x=-Math.PI/2;halo.position.y=.03;
+ g.add(stem,head,halo);scene.add(g);head.userData.key=k;pick.push(head);
+ const el=document.createElement("div");el.className="lb";el.textContent=T.PLACES[k].n;el.addEventListener("click",()=>select(k));labelsEl.appendChild(el);
+ markers.push({k,g,head,halo,el,days});
+}
+
+/* routes per day */
+const ORDER={1:["tpe","hnd"],2:["hnd","candeo","gotokuji","sangen","shibuya","candeo","hills"],3:["candeo","tokyoSt","sendaiSt","zuihoden","aoba","sendaiSt","parco","ichiban","sendaiSt","tokyoSt","dx","candeo"],4:["candeo","ueno","nrt","tpe"]};
+const routes={};
+for(const d in ORDER){
+ const pts=[];const seq=ORDER[d];
+ for(let i=0;i<seq.length-1;i++){const a=P[seq[i]],b=P[seq[i+1]];const len=a.distanceTo(b);const far=T.PLACES[seq[i]].r!==T.PLACES[seq[i+1]].r;
+  const h=far?(seq.includes("tpe")?len*0.32:len*0.12):Math.max(1.2,len*0.25);
+  const mid=a.clone().add(b).multiplyScalar(.5);mid.y=h;const cv=new THREE.QuadraticBezierCurve3(a.clone().setY(.3),mid,b.clone().setY(.3));
+  const seg=cv.getPoints(far?80:24);if(i)seg.shift();pts.push(...seg)}
+ const curve=new THREE.CatmullRomCurve3(pts,false,"centripetal",0);
+ const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,pts.length*2,+d===3||+d===1||+d===4?.35:.18,8,false),new THREE.MeshBasicMaterial({color:dayColor(+d),transparent:true,opacity:.8}));
+ scene.add(tube);
+ const runner=new THREE.Mesh(new THREE.SphereGeometry(.7,16,12),new THREE.MeshBasicMaterial({color:0xffffff}));scene.add(runner);
+ routes[d]={tube,runner,curve,len:curve.getLength()};
+}
+
+/* camera views */
+const VIEW={0:{t:[-40,0,-10],d:330,pol:.9},1:{t:[-85,0,48],d:230,pol:.8},2:{t:[-3,0,1],d:34,pol:.9},3:{t:[26,0,-60],d:170,pol:.85},4:{t:[20,0,0],d:110,pol:.85}};
+let tween=null;
+function flyTo(target,dist,pol=.9,az){const t=new THREE.Vector3(...target);const cur=cam.position.clone().sub(ctr.target);const a=az??Math.atan2(cur.x,cur.z);
+ const endPos=new THREE.Vector3(t.x+dist*Math.sin(pol)*Math.sin(a),dist*Math.cos(pol),t.z+dist*Math.sin(pol)*Math.cos(a));
+ tween={s:performance.now(),dur:matchMedia("(prefers-reduced-motion: reduce)").matches?1:1300,p0:cam.position.clone(),t0:ctr.target.clone(),p1:endPos,t1:t}}
+let activeDay=2;let selKey=null;
+function setDay(d,fromPage){activeDay=d;const v=VIEW[d];flyTo(v.t,v.d,v.pol,0.35);
+ for(const m of markers){const on=!d||m.days.includes(d);m.g.visible=true;m.head.material.opacity=1;m.g.scale.setScalar(on?1:.55);m.el.dataset.dim=on?"":"1"}
+ for(const k in routes){const on=!d||+k===d;routes[k].tube.material.opacity=on?.85:.12;routes[k].runner.visible=on}
+ [...dayBar.children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===d));
+ pop.style.display="none";selKey=null;
+ if(d&&!fromPage)T.showDay(d)}
+function select(k){selKey=k;const p=P[k];const r=T.PLACES[k].r;flyTo([p.x,0,p.z],r==="tyo"?14:r==="sdj"?12:40,.85);
+ const items=T.ITEMS.filter(i=>i.p===k);const first=items.find(i=>i.d===activeDay)||items[0];
+ if(first&&first.d!==activeDay){activeDay=first.d;[...dayBar.children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===activeDay));T.showDay(activeDay)}
+ pop.innerHTML="";const h=document.createElement("h3");h.textContent=T.PLACES[k].n;pop.appendChild(h);
+ const ul=document.createElement("ul");items.forEach(i=>{const li=document.createElement("li");li.textContent=`Day ${i.d} ${i.t}　${i.h}`;ul.appendChild(li)});pop.appendChild(ul);
+ const row=document.createElement("div");row.className="row";
+ items.slice(0,3).forEach(i=>{const b=document.createElement("button");b.className="btn"+(items.length>1?" ghost":"");const n=T.noteCount(i.id);b.textContent=(items.length>1?`${i.t} `:"")+`筆記${n?`（${n}）`:""}`;b.onclick=()=>T.openNotes(i.id);row.appendChild(b)});
+ const c=document.createElement("button");c.className="btn ghost";c.textContent="關閉";c.onclick=()=>{pop.style.display="none";selKey=null};row.appendChild(c);
+ pop.appendChild(row);pop.style.display="block"}
+
+/* day bar */
+const dayBar=document.getElementById("dayBar");
+dayBar.innerHTML=[{d:0,l:"全部"},...T.DAYS.map(x=>({d:x.d,l:`Day ${x.d}`}))].map(x=>`<button type="button" data-d="${x.d}" aria-pressed="false">${x.l}</button>`).join("");
+dayBar.addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b)setDay(+b.dataset.d)});
+T.on("day",d=>setDay(d,true));T.on("place",k=>select(k));
+
+/* picking */
+const ray=new THREE.Raycaster();const mv=new THREE.Vector2();let down=null;
+renderer.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);const hit=ray.intersectObjects(pick)[0];if(hit)select(hit.object.userData.key)});
+ctr.addEventListener("start",()=>{tween=null});
+
+/* resize */
+function size(){const w=hero.clientWidth,h=hero.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(hero);size();
+{const v=VIEW[2];cam.position.set(v.t[0]+60,90,v.t[2]+120);ctr.target.set(...v.t)}
+setDay(2,true);
+
+/* loop */
+const v3=new THREE.Vector3();
+function place(el,p,show){v3.copy(p).project(cam);if(!show||v3.z>1){el.style.display="none";return}el.style.display="block";el.style.left=((v3.x+1)/2*hero.clientWidth)+"px";el.style.top=((1-v3.y)/2*hero.clientHeight)+"px"}
+const clock=new THREE.Clock();
+function frame(now){
+ const t=clock.getElapsedTime();
+ if(tween){const k=Math.min(1,(now-tween.s)/tween.dur);const e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;cam.position.lerpVectors(tween.p0,tween.p1,e);ctr.target.lerpVectors(tween.t0,tween.t1,e);if(k>=1)tween=null}
+ ctr.update();
+ for(const k in routes){const r=routes[k];if(!r.runner.visible)continue;const u=(t*14/r.len)%1;r.runner.position.copy(r.curve.getPointAt(u))}
+ const camDist=cam.position.distanceTo(ctr.target);
+ for(const m of markers){m.halo.scale.setScalar(1+.25*Math.sin(t*3+m.g.position.x));const sel=m.k===selKey;m.el.classList.toggle("sel",sel);
+  const near=cam.position.distanceTo(m.g.position);const show=sel||(!m.el.dataset.dim&&(near<(T.PLACES[m.k].r==="tyo"?70:120)||T.PLACES[m.k].r==="tpe"||m.k==="nrt"));
+  place(m.el,v3.set(0,0,0).add(m.g.position).setY(3.2),show)}
+ regionLabels.forEach(r=>place(r.el,r.p,camDist>60));
+ renderer.render(scene,cam);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== 旅伴名單：把三個人的 Gmail 填進來（小寫） =====
+    function allowed() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'simon@gmail.com',
+          'friend1@gmail.com',
+          'friend2@gmail.com'
+        ];
+    }
+    // ===================================================
+
+    // 筆記與討論：大家都能看；只能用自己的身分新增；只能刪自己的
+    match /notes/{id} {
+      allow read: if allowed();
+      allow create: if allowed()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 2000;
+      allow delete: if allowed() && resource.data.uid == request.auth.uid;
+    }
+
+    // 出發前待辦：旅伴都能勾
+    match /checks/{id} {
+      allow read, write: if allowed();
+    }
+
+    // 旅伴名單顯示：只能寫自己那一筆
+    match /members/{uid} {
+      allow read: if allowed();
+      allow write: if allowed() && uid == request.auth.uid;
+    }
+  }
+}
