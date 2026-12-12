@@ -26,12 +26,18 @@ jobs:
           # Candeo Hotels Tokyo Roppongi, Villa Fontaine Grand Haneda Airport (same coordinates as index.html)
           Q="[out:json][timeout:90];($(area 35.66204 139.7326)$(area 35.5437 139.7659));out center tags;"
           ok=0
-          for ep in https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter https://overpass.private.coffee/api/interpreter; do
-            if curl -sf --max-time 120 --data-urlencode "data=$Q" "$ep" -o new.json \
-               && python3 -c "import json,sys; d=json.load(open('new.json')); sys.exit(0 if len(d.get('elements',[]))>10 else 1)"; then
-              ok=1; break
-            fi
-            sleep 10
+          UA="tokyo-trip-2027/1.0 (+https://github.com/simon3224/tokyo-trip-2027)"
+          for round in 1 2; do
+            for ep in https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter; do
+              code=$(curl -s --max-time 150 -A "$UA" -H "Accept: application/json" --data-urlencode "data=$Q" -o new.json -w "%{http_code}" "$ep" || echo 000)
+              echo "$ep -> HTTP $code"
+              if [ "$code" = 200 ] && python3 -c "import json,sys; d=json.load(open('new.json')); n=len(d.get('elements',[])); print(n,'elements'); sys.exit(0 if n>10 else 1)"; then
+                ok=1; break 2
+              fi
+              head -c 300 new.json 2>/dev/null; echo
+              sleep 15
+            done
+            sleep 60
           done
           [ "$ok" = 1 ] || { echo "All Overpass servers failed"; exit 1; }
           python3 -c "import json; d=json.load(open('new.json')); json.dump({'generated':d.get('osm3s',{}).get('timestamp_osm_base',''),'elements':d['elements']}, open('pois.json','w'), ensure_ascii=False, separators=(',',':'))"
